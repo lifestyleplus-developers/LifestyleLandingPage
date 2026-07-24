@@ -30,6 +30,7 @@ export default function SiteFrame({ children }) {
   const [loading, setLoading] = useState(true);
   const [loaderPhase, setLoaderPhase] = useState('greetings');
   const [greetingIndex, setGreetingIndex] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   const loaderPathRef = useRef(null);
   const finishRef = useRef(() => {});
 
@@ -211,6 +212,22 @@ export default function SiteFrame({ children }) {
   }, [pathname]);
 
   useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+
+    if (menuOpen) {
+      window.addEventListener('keydown', handleEsc);
+    }
+
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const targets = Array.from(document.querySelectorAll('.reveal'));
     if (prefersReduced) {
@@ -300,8 +317,7 @@ export default function SiteFrame({ children }) {
       <header className="site-header-bar">
         <nav className="site-header-nav" aria-label="Primary">
           <div className="site-header-nav-left">
-            <a href="#projects">Projects</a>
-            <a href="#about">About</a>
+            {/* empty on purpose — brand is centered */}
           </div>
           <a href="#about" className="site-header-brand" aria-label="Lifestyle + AI">
             <Image
@@ -313,9 +329,55 @@ export default function SiteFrame({ children }) {
             />
           </a>
           <div className="site-header-nav-right">
-            <a href="#contact">Contact</a>
+            <a href="#projects" className="nav-desktop">Projects</a>
+            <a href="#about" className="nav-desktop">About</a>
+            <a href="#contact" className="nav-desktop">Contact</a>
+            <button
+              className={`nav-mobile-toggle ${menuOpen ? 'nav-mobile-toggle-open' : ''}`}
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
+              <span className="hamburger-line" />
+              <span className="hamburger-line" />
+              <span className="hamburger-line" />
+            </button>
           </div>
         </nav>
+
+        {/* Mobile dropdown navigation */}
+        <div
+          className={`nav-dropdown ${menuOpen ? 'nav-dropdown-open' : ''}`}
+          onClick={() => setMenuOpen(false)}
+        >
+          <nav
+            className="nav-dropdown-menu"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Mobile navigation"
+          >
+            <a
+              href="#projects"
+              className="nav-dropdown-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              Projects
+            </a>
+            <a
+              href="#about"
+              className="nav-dropdown-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              About
+            </a>
+            <a
+              href="#contact"
+              className="nav-dropdown-link"
+              onClick={() => setMenuOpen(false)}
+            >
+              Contact
+            </a>
+          </nav>
+        </div>
       </header>
 
       <div className={`site-shell ${loading ? 'site-shell-loading' : ''}`}>
