@@ -27,14 +27,14 @@ export default function HeroCtaBand() {
 
   return (
     <div className="hero-cta-band-wrap">
-      <a
+      {/* <a
         ref={linkRef}
         href="mailto:mohammedmustafaja@gmail.com"
         className="hero-cta-band"
         onClick={onClick}
       >
         <span className="hero-cta-band-label">Start a Project</span>
-      </a>
+      </a> */}
     </div>
   );
 }
