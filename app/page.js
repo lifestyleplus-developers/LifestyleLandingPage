@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import CapabilityScroller from '../components/CapabilityScroller';
 import HeroCtaBand from '../components/HeroCtaBand';
-import MemberSection from '../components/MemberSection';
 import ProjectScroller from '../components/ProjectScroller';
+import { TextLoop } from '../components/TextLoop';
 
 export default function HomePage() {
   return (
@@ -33,15 +33,21 @@ export default function HomePage() {
 
           <h1>
             Turn your{" "}
-            <span className="word-flip" aria-label="ideas">
-              <span className="word-flip-track" aria-hidden="true">
-                <span>ideas</span>
-                <span>concept</span>
-                <span>model</span>
-                <span>thoughts</span>
-                <span>ideas</span>
-              </span>
-            </span>
+            <TextLoop
+              className="text-loop-custom"
+              interval={2.5}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              variants={{
+                initial: { y: 20, opacity: 0, filter: "blur(4px)" },
+                animate: { y: 0, opacity: 1, filter: "blur(0px)" },
+                exit: { y: -20, opacity: 0, filter: "blur(4px)" },
+              }}
+            >
+              <span>ideas</span>
+              <span>concept</span>
+              <span>model</span>
+              <span>thoughts</span>
+            </TextLoop>
             <span className="hero-line-break">into software</span>
           </h1>
           <HeroCtaBand />
@@ -52,12 +58,10 @@ export default function HomePage() {
 
       <CapabilityScroller />
 
-      <MemberSection />
-
       <footer id="contact" className="story-footer-main">
         <span className="footer-line" aria-hidden="true"></span>
         <div className="footer-contact-block">
-        
+          <h2>Contact Us</h2>
           <p>
             Every product we’ve built started with a simple message.
             </p><p>If you have an idea, a problem, or even just curiosity—reach out.

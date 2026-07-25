@@ -15,7 +15,7 @@ const PROJECTS = [
   },
   {
     tag: 'AI Tool',
-    title: 'Zamzam Cake Studio',
+    title: 'Cake Studio',
     description:
       'Describe your cake, see it come to life with AI, and order it exactly the way you imagined.',
     image: '/zamzam iphone.png',

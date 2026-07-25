@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatedBackground } from './AnimatedBackground';
 
 const GREETINGS = [
   'Hello',
@@ -329,9 +330,16 @@ export default function SiteFrame({ children }) {
             />
           </a>
           <div className="site-header-nav-right">
-            <a href="#projects" className="nav-desktop">Projects</a>
-            <a href="#about" className="nav-desktop">About</a>
-            <a href="#contact" className="nav-desktop">Contact</a>
+            <AnimatedBackground
+              defaultValue={undefined}
+              className="nav-tab-bg"
+              transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+              enableHover={true}
+            >
+              <a href="#projects" data-id="projects" className="nav-desktop">Projects</a>
+              <a href="#about" data-id="about" className="nav-desktop">About</a>
+              <a href="#contact" data-id="contact" className="nav-desktop">Contact</a>
+            </AnimatedBackground>
             <button
               className={`nav-mobile-toggle ${menuOpen ? 'nav-mobile-toggle-open' : ''}`}
               onClick={() => setMenuOpen((prev) => !prev)}

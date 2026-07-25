@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { InfiniteSlider } from './InfiniteSlider';
 
 const CAPABILITIES = [
   'AI Products',
@@ -164,20 +165,13 @@ export default function CapabilityScroller() {
         <div className="capability-scroll-stage">
           <article className="capability-scroll-shell" ref={shellRef}>
             <div className="carousel-track">
-              <div className="carousel-row">
+              <InfiniteSlider gap={20} speed={80} speedOnHover={20}>
                 {[...CAPABILITIES, ...CAPABILITIES, ...CAPABILITIES, ...CAPABILITIES].map((capability, idx) => (
                   <span key={`${capability}-${idx}`} className="carousel-pill">
                     {capability}
                   </span>
                 ))}
-              </div>
-              <div className="carousel-row" aria-hidden="true">
-                {[...CAPABILITIES, ...CAPABILITIES, ...CAPABILITIES, ...CAPABILITIES].map((capability, idx) => (
-                  <span key={`${capability}-duplicate-${idx}`} className="carousel-pill">
-                    {capability}
-                  </span>
-                ))}
-              </div>
+              </InfiniteSlider>
             </div>
           </article>
         </div>

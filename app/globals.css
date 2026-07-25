@@ -150,6 +150,12 @@ body.is-loading {
 
 .nav-desktop {
   display: inline-flex;
+  padding: 0.5rem 0.8rem;
+}
+
+.nav-tab-bg {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
 }
 
 .nav-mobile-toggle {
@@ -350,22 +356,14 @@ body.is-loading {
   margin: 0;
 }
 
-.word-flip {
+.text-loop-custom {
   position: relative;
-  display: inline-grid;
+  display: inline-block;
   width: 8.1ch;
   height: 1.08em;
-  overflow: hidden;
   vertical-align: -0.2em;
 }
-
-.word-flip-track {
-  display: flex;
-  flex-direction: column;
-  animation: word-flip 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-.word-flip-track span {
+.text-loop-custom span {
   display: block;
   height: 1.08em;
   line-height: 1.08;
@@ -956,7 +954,6 @@ body.is-loading {
 }
 
 .carousel-pill:hover {
-  transform: translateY(-2px);
   box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.75);
   background: #171717;
   border-color: rgba(255, 255, 255, 0.18);
