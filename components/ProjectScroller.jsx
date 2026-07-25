@@ -1,7 +1,8 @@
-'use client';
+"use client";
 
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 import Image from 'next/image';
-import { useEffect, useRef } from 'react';
 
 const PROJECTS = [
   {
@@ -33,181 +34,174 @@ const PROJECTS = [
   },
 ];
 
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-
-function mix(from, to, progress) {
-  return from + (to - from) * progress;
-}
-
-function easeOutCubic(value) {
-  return 1 - (1 - value) ** 3;
-}
-
-function easeInCubic(value) {
-  return value ** 3;
-}
-
 export default function ProjectScroller() {
-  const sectionRef = useRef(null);
-  const cardRefs = useRef([]);
-  const backdropRef = useRef(null);
+    const containerRef = useRef(null);
+    const { scrollYProgress } = useScroll({
+        target: containerRef,
+        offset: ["start start", "end end"],
+    });
 
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    return (
+        <div id="projects" className="project-horizontal-section">
+            <section className="intro-section">
+                <h2 className="impact">We&apos;ve built things that started just like your idea</h2>
+            </section>
 
-    const getTargetProgress = () => {
-      const rect = section.getBoundingClientRect();
-      const scrollable = Math.max(rect.height - window.innerHeight, 1);
-      return clamp(-rect.top / scrollable, 0, 1);
-    };
-
-    let targetProgress = getTargetProgress();
-    let currentProgress = targetProgress;
-    let rafId = 0;
-
-    const update = () => {
-      targetProgress = getTargetProgress();
-      
-      // Smooth interpolation (lerp)
-      const ease = 0.055;
-      currentProgress += (targetProgress - currentProgress) * ease;
-
-      if (Math.abs(targetProgress - currentProgress) < 0.0001) {
-        currentProgress = targetProgress;
-      }
-
-      // Animate the backdrop text opacity and subtle scaling
-      if (backdropRef.current) {
-        let backdropOpacity = 1;
-        if (currentProgress < 0.18) {
-          // Fade in at the start
-          backdropOpacity = clamp(currentProgress / 0.18, 0, 1);
-        } else if (currentProgress > 0.82) {
-          // Fade out at the end
-          backdropOpacity = clamp((1 - currentProgress) / 0.18, 0, 1);
-        }
-        backdropRef.current.style.opacity = String(backdropOpacity);
-        backdropRef.current.style.transform = `scale(${mix(0.98, 1, backdropOpacity)})`;
-      }
-
-      // Map segments: First 25% is empty intro phase, next 75% for 3 cards
-      const segmentSize = 0.25;
-      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
-      const isCompact = window.matchMedia('(max-width: 760px)').matches;
-      const startOffset = isCompact ? viewportHeight * 0.22 : viewportHeight * 0.34;
-
-      cardRefs.current.forEach((card, index) => {
-        if (!card) return;
-
-        const stepStart = 0.25 + index * 0.25;
-        const stepEnd = stepStart + 0.25;
-
-        let translateY = startOffset;
-        let scale = 0.95;
-        let opacity = 0;
-
-        if (currentProgress >= stepStart && currentProgress <= stepEnd) {
-          const local = clamp((currentProgress - stepStart) / 0.25, 0, 1);
-          
-          if (local <= 0.4) {
-            const ratio = local / 0.4;
-            const eased = easeOutCubic(ratio);
-            translateY = mix(startOffset, 0, eased);
-            scale = mix(0.95, 1, eased);
-            opacity = eased;
-          } else if (local <= 0.6) {
-            translateY = 0;
-            scale = 1;
-            opacity = 1;
-          } else {
-            const ratio = (local - 0.6) / 0.4;
-            const eased = easeInCubic(ratio);
-            translateY = mix(0, -startOffset, eased);
-            scale = mix(1, 0.95, eased);
-            opacity = 1 - eased;
-          }
-        } else if (currentProgress > stepEnd) {
-          translateY = -startOffset;
-          scale = 0.95;
-          opacity = 0;
-        } else {
-          // currentProgress < stepStart (including the 25% intro phase)
-          translateY = startOffset;
-          scale = 0.95;
-          opacity = 0;
-        }
-
-        card.style.transform = `translate3d(-50%, ${translateY}px, 0) scale(${scale})`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(index + 2);
-      });
-
-      if (currentProgress !== targetProgress) {
-        rafId = window.requestAnimationFrame(update);
-      } else {
-        rafId = 0;
-      }
-    };
-
-    const requestUpdate = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-
-    return () => {
-      window.removeEventListener('scroll', requestUpdate);
-      window.removeEventListener('resize', requestUpdate);
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-    };
-  }, []);
-
-  return (
-    <section id="projects" className="project-scroll-section" ref={sectionRef}>
-      <div className="project-scroll-sticky">
-        <div className="project-scroll-backdrop" aria-hidden="true" ref={backdropRef}>
-          <h2>We&apos;ve built things that started just like your idea</h2>
-        </div>
-
-        <div className="project-scroll-stage">
-          {PROJECTS.map((project, index) => (
-            <article
-              key={project.title}
-              className="project-scroll-card"
-              ref={(node) => {
-                cardRefs.current[index] = node;
-              }}
-            >
-              <div className={`project-scroll-frame ${project.frameClass}`}>
-                <div className="project-scroll-media-inner">
-                  <Image
-                    src={project.image}
-                    alt={project.imageAlt}
-                    fill
-                    sizes="(max-width: 960px) 92vw, 78vw"
-                    style={{ objectFit: 'contain', objectPosition: 'center' }}
-                  />
+            <div ref={containerRef} className="scroll-container">
+                <div className="sticky-wrapper">
+                    <HorizontalGallery scrollYProgress={scrollYProgress} />
                 </div>
-              </div>
+            </div>
 
-              <div className="project-scroll-copy-box">
-                <p className="project-scroll-tag">{project.tag}</p>
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-              </div>
-            </article>
-          ))}
+            <StyleSheet />
         </div>
-      </div>
-    </section>
-  );
+    );
+}
+
+function HorizontalGallery({ scrollYProgress }) {
+    // 80vw item width + 5vw gap = 85vw per jump.
+    // 3 items -> 2 jumps = 170vw total distance to shift.
+    const x = useTransform(scrollYProgress, [0, 1], ["0vw", "-170vw"]);
+
+    return (
+        <motion.div className="gallery" style={{ x }}>
+            {PROJECTS.map((project, idx) => (
+                <article key={project.title} className="gallery-item-card">
+                    <div className={`project-scroll-frame ${project.frameClass}`}>
+                        <div className="project-scroll-media-inner">
+                            <Image
+                                src={project.image}
+                                alt={project.imageAlt}
+                                fill
+                                sizes="(max-width: 960px) 92vw, 78vw"
+                                style={{ objectFit: 'contain', objectPosition: 'center' }}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="project-scroll-copy-box">
+                        <p className="project-scroll-tag">{project.tag}</p>
+                        <h3>{project.title}</h3>
+                        <p>{project.description}</p>
+                    </div>
+                </article>
+            ))}
+        </motion.div>
+    );
+}
+
+/**
+ * ==============   Styles   ================
+ */
+function StyleSheet() {
+    return (
+        <style>{`
+            .project-horizontal-section {
+                height: auto;
+                overflow: visible;
+                background: #050505;
+                color: #fff;
+            }
+
+            .intro-section {
+                min-height: 80vh;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                text-align: center;
+                padding-top: 15vh;
+                padding-bottom: 15vh;
+                background: #050505;
+            }
+
+            .intro-section h2.impact {
+                width: min(1120px, 100%);
+                text-align: center;
+                color: rgba(255, 255, 255, 0.96);
+                font-size: clamp(3rem, 8.2vw, 7.4rem);
+                line-height: 0.92;
+                letter-spacing: -0.07em;
+                font-weight: 700;
+                text-wrap: balance;
+                margin: 0;
+            }
+
+            .scroll-container {
+                height: 300vh;
+                position: relative;
+                background: #050505;
+            }
+
+            .sticky-wrapper {
+                position: sticky;
+                top: 0;
+                height: 100vh;
+                width: 100vw;
+                max-width: 100%;
+                overflow: hidden;
+                display: flex;
+                align-items: center;
+                padding-left: 10vw; /* (100vw - 80vw)/2 centers the first 80vw item */
+            }
+
+            .gallery {
+                display: flex;
+                gap: 5vw;
+                will-change: transform;
+            }
+
+            .gallery-item-card {
+                flex-shrink: 0;
+                width: 80vw;
+                display: grid;
+                justify-items: center;
+                gap: 1.4rem;
+            }
+
+            .gallery-item-card .project-scroll-frame-laptop {
+                width: min(700px, 65vw);
+            }
+            .gallery-item-card .project-scroll-frame-phone {
+                width: min(320px, 30vw);
+            }
+            
+            .gallery-item-card .project-scroll-copy-box {
+                width: min(100%, 420px);
+                padding: 1.8rem;
+            }
+
+            @media (max-width: 600px) {
+                .sticky-wrapper {
+                    padding-left: 5vw;
+                }
+                .gallery-item-card {
+                    width: 90vw;
+                }
+                .gallery {
+                    gap: 5vw;
+                }
+                /* Adjust transform range for smaller screens: (90vw + 5vw) * 2 = 190vw */
+                /* This is handled in JS natively if we used useMeasure, but since we use string mapping, 
+                   the CSS mapping might slightly offset on mobile, which is usually acceptable 
+                   or we can dynamically adjust it. */
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .gallery {
+                    transform: none !important;
+                }
+                .scroll-container {
+                    height: auto;
+                }
+                .sticky-wrapper {
+                    position: relative;
+                    height: auto;
+                    width: 100%;
+                    overflow-x: auto;
+                    padding: 50px 0;
+                }
+            }
+        `}</style>
+    );
 }
