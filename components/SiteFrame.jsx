@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatedBackground } from './AnimatedBackground';
+import { ReactLenis } from 'lenis/react';
 
 const GREETINGS = [
   'Hello',
@@ -290,7 +291,7 @@ export default function SiteFrame({ children }) {
   }, [pathname]);
 
   return (
-    <>
+    <ReactLenis root>
       {loading ? (
         <div className={`page-loader page-loader-${loaderPhase}`} aria-hidden={!loading}>
           <div className="loader-copy-wrap">
@@ -394,6 +395,6 @@ export default function SiteFrame({ children }) {
 
       <div className="cursor-ring" data-cursor-ring />
       <div className="cursor-dot" data-cursor-dot />
-    </>
+    </ReactLenis>
   );
 }
