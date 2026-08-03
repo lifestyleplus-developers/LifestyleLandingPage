@@ -20,6 +20,11 @@ body {
   margin: 0;
   padding: 0;
   scroll-behavior: smooth;
+  cursor: url("data:image/svg+xml;charset=UTF-8,%3csvg width='24' height='24' viewBox='0 0 24 24' fill='white' stroke='black' stroke-width='1.5' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4 2L20 12.5L12.5 14L10 22L4 2Z' /%3e%3c/svg%3e"), auto;
+}
+
+a, button, .btn, .nav-desktop, .site-header-brand, .nav-dropdown-link, .nav-mobile-toggle, .screen-join-btn, .carousel-pill {
+  cursor: pointer !important;
 }
 
 body {
@@ -1713,16 +1718,7 @@ body.is-loading {
 }
 
 @media (pointer: fine) {
-
-  body,
-  a,
-  button,
-  input,
-  textarea,
-  .project-story,
-  .logo-rail {
-    cursor: none;
-  }
+  /* Cursor rules removed */
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1759,13 +1755,106 @@ body.is-loading {
     display: none;
   }
 
-  body,
-  a,
-  button,
-  input,
-  textarea,
-  .project-story,
-  .logo-rail {
-    cursor: auto;
+  /* Removed cursor rules for prefers-reduced-motion */
+}
+
+/* MAC-STYLE NAVBAR */
+.site-header-bar.mac-style-nav {
+  padding: 0;
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mac-style-nav .site-header-nav {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  padding: 0 1.4rem;
+}
+
+.mac-style-nav .site-header-nav-left {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1.2rem;
+}
+
+.mac-style-nav .site-header-nav-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.mac-style-nav .nav-desktop {
+  text-transform: lowercase;
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  padding: 0;
+  opacity: 0.85;
+  transition: opacity 0.2s;
+  color: #fff;
+  text-decoration: none;
+}
+
+.mac-style-nav .nav-desktop:hover {
+  opacity: 1;
+}
+
+.mac-status-tray {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+}
+
+.mac-icon {
+  display: flex;
+  align-items: center;
+  opacity: 0.85;
+}
+
+.mac-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mac-clock {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  padding-left: 6px;
+}
+
+.nav-desktop-only {
+  display: flex;
+}
+
+.nav-mobile-only {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .nav-desktop-only {
+    display: none !important;
   }
+  
+  .nav-mobile-only {
+    display: flex !important;
+  }
+}
+
+.nav-dropdown-link {
+  text-transform: lowercase;
+}
+
+/* Hide cursor ring/dot when hovering navbar */
+.site-header-bar:hover ~ .cursor-ring,
+.site-header-bar:hover ~ .cursor-dot {
+  opacity: 0 !important;
 }

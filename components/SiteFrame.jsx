@@ -27,6 +27,33 @@ const GREETING_STEP_MS = 150;
 const LOGO_HOLD_MS = 420;
 const EXIT_MS = 520;
 
+const WifiIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+);
+
+const BluetoothIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>
+);
+
+const HeadphonesIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
+);
+
+function LiveClock() {
+  const [time, setTime] = useState("");
+
+  useEffect(() => {
+    const update = () => {
+      setTime(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }));
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return <span className="mac-clock">{time}</span>;
+}
+
 export default function SiteFrame({ children }) {
   const pathname = usePathname();
   const [loading, setLoading] = useState(true);
@@ -156,62 +183,7 @@ export default function SiteFrame({ children }) {
     return () => window.removeEventListener('resize', syncCurve);
   }, [loading]);
 
-  useEffect(() => {
-    const finePointer = window.matchMedia('(pointer:fine)').matches;
-    if (!finePointer) return;
 
-    const ring = document.querySelector('[data-cursor-ring]');
-    const dot = document.querySelector('[data-cursor-dot]');
-    if (!ring || !dot) return;
-
-    let mouseX = 0;
-    let mouseY = 0;
-    let ringX = 0;
-    let ringY = 0;
-    let rafId = 0;
-
-    const move = (event) => {
-      mouseX = event.clientX;
-      mouseY = event.clientY;
-    };
-
-    const loop = () => {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
-      rafId = window.requestAnimationFrame(loop);
-    };
-
-    const setInteractive = (active) => {
-      ring.classList.toggle('active', active);
-      dot.classList.toggle('active', active);
-    };
-
-    const hoverTargets = Array.from(
-      document.querySelectorAll('a, button, input, textarea, .project-story, .project-media, .story-media, .logo-rail')
-    );
-    const onEnter = () => setInteractive(true);
-    const onLeave = () => setInteractive(false);
-    hoverTargets.forEach((node) => {
-      node.addEventListener('mouseenter', onEnter);
-      node.addEventListener('mouseleave', onLeave);
-    });
-
-    window.addEventListener('mousemove', move, { passive: true });
-    rafId = window.requestAnimationFrame(loop);
-
-    return () => {
-      window.removeEventListener('mousemove', move);
-      if (rafId) {
-        window.cancelAnimationFrame(rafId);
-      }
-      hoverTargets.forEach((node) => {
-        node.removeEventListener('mouseenter', onEnter);
-        node.removeEventListener('mouseleave', onLeave);
-      });
-    };
-  }, [pathname]);
 
   useEffect(() => {
     const handleEsc = (e) => {
@@ -316,31 +288,37 @@ export default function SiteFrame({ children }) {
         </div>
       ) : null}
 
-      <header className="site-header-bar">
+      <header className="site-header-bar mac-style-nav">
         <nav className="site-header-nav" aria-label="Primary">
-          <div className="site-header-nav-left">
-            {/* empty on purpose — brand is centered */}
+          {/* Desktop Left */}
+          <div className="site-header-nav-left nav-desktop-only">
+            <a href="#projects" className="nav-desktop">projects</a>
+            <a href="#contact" className="nav-desktop">contact</a>
           </div>
+
+          {/* Center Brand */}
           <a href="#about" className="site-header-brand" aria-label="Lifestyle + AI">
             <Image
               src="/Lifestyle logo light version (Email Header).png"
               alt="Lifestyle + AI"
-              width={200}
-              height={52}
+              width={160}
+              height={42}
               className="site-header-brand-image"
             />
           </a>
-          <div className="site-header-nav-right">
-            <AnimatedBackground
-              defaultValue={undefined}
-              className="nav-tab-bg"
-              transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
-              enableHover={true}
-            >
-              <a href="#projects" data-id="projects" className="nav-desktop">Projects</a>
-              <a href="#about" data-id="about" className="nav-desktop">About</a>
-              <a href="#contact" data-id="contact" className="nav-desktop">Contact</a>
-            </AnimatedBackground>
+
+          {/* Desktop Right / System Tray */}
+          <div className="site-header-nav-right nav-desktop-only">
+            <div className="mac-status-tray">
+              <span className="mac-icon"><WifiIcon /></span>
+              <span className="mac-icon"><BluetoothIcon /></span>
+              <span className="mac-icon"><HeadphonesIcon /></span>
+              <LiveClock />
+            </div>
+          </div>
+
+          {/* Mobile Right / Hamburger */}
+          <div className="site-header-nav-right nav-mobile-only">
             <button
               className={`nav-mobile-toggle ${menuOpen ? 'nav-mobile-toggle-open' : ''}`}
               onClick={() => setMenuOpen((prev) => !prev)}
@@ -393,8 +371,7 @@ export default function SiteFrame({ children }) {
         {children}
       </div>
 
-      <div className="cursor-ring" data-cursor-ring />
-      <div className="cursor-dot" data-cursor-dot />
+
     </ReactLenis>
   );
 }
