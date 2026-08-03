@@ -1823,6 +1823,8 @@ body.is-loading {
 .mac-icon {
   display: flex;
   align-items: center;
+  justify-content: center;
+  height: 24px;
   opacity: 0.85;
 }
 
@@ -1873,20 +1875,20 @@ body.is-loading {
   right: 0;
   transform: translateY(10px) scale(0.95);
   transform-origin: top right;
-  background: #f4f4f4;
-  border: 1px solid rgba(0, 0, 0, 0.4);
-  border-radius: 2px;
+  background: rgba(210, 210, 210, 0.85);
+  border: none;
+  border-radius: 4px;
   padding: 6px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.25);
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1000;
   pointer-events: none;
-  color: #000;
+  color: #fff;
 }
 
 .has-popup:hover .status-popup {
@@ -1919,14 +1921,14 @@ body.is-loading {
   right: 0;
   transform: translateY(10px) scale(0.95);
   transform-origin: top right;
-  background: #f4f4f4;
-  border: 1px solid rgba(0, 0, 0, 0.4);
-  border-radius: 2px;
+  background: rgba(210, 210, 210, 0.85);
+  border: none;
+  border-radius: 4px;
   padding: 4px 12px 4px 4px;
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.25);
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1945,7 +1947,7 @@ body.is-loading {
 .now-playing-cover {
   width: 24px;
   height: 24px;
-  border-radius: 0;
+  border-radius: 4px;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -1962,7 +1964,7 @@ body.is-loading {
   font-family: 'Inter', -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #000;
+  color: #fff;
   white-space: nowrap;
 }
 
@@ -1976,7 +1978,7 @@ body.is-loading {
 
 .now-playing-wave .bar {
   width: 2.5px;
-  background: #666;
+  background: #fff;
   border-radius: 1px;
 }
 
@@ -2012,7 +2014,7 @@ body.is-loading {
 .now-playing-play svg {
   width: 10px;
   height: 10px;
-  fill: #000;
+  fill: #fff;
 }
 
 /* Mobile Control Center */
@@ -2028,16 +2030,14 @@ body.is-loading {
 }
 
 .nav-dropdown {
+  position: fixed !important;
+  top: 0 !important;
   bottom: auto;
   left: 0 !important;
   right: 0 !important;
-  width: 100vw !important;
-  max-width: 100vw !important;
-  margin: 0 !important;
-  background-color: transparent;
+  background-color: rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(32px);
   -webkit-backdrop-filter: blur(32px);
-  padding: calc(0.8rem + 40px + 20px) 16px 40px;
   -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
   opacity: 0;
@@ -2055,6 +2055,7 @@ body.is-loading {
   gap: 16px;
   height: 100%;
   overflow-y: auto;
+  padding: calc(0.8rem + 40px + 20px) 16px 40px;
 }
 .mcc-header {
   display: flex;

@@ -29,7 +29,9 @@ const LOGO_HOLD_MS = 420;
 const EXIT_MS = 520;
 
 const WifiIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21ZM12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3ZM12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 10 12 12 12C14 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z" />
+  </svg>
 );
 
 const BluetoothIcon = () => (
@@ -121,11 +123,11 @@ function LiveClock() {
   return (
     <span className="mac-clock has-popup">
       {time}
-      <div className="status-popup">
+      <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
         <LocationIcon />
         <span className="status-popup-text">Bangalore, India</span>
         <CheckIcon />
-      </div>
+      </LiquidGlassSurface>
     </span>
   );
 }
@@ -156,7 +158,7 @@ function NowPlayingWidget() {
   return (
     <span className="mac-icon has-popup" onClick={togglePlay}>
       <HeadphonesIcon />
-      <div className="now-playing-popup">
+      <LiquidGlassSurface className="now-playing-popup" scale={-60} blur={12} chroma={3}>
         <div className="now-playing-cover">
           <Image src="/ninajirachi_cover.jpg" alt="Ice U Out by Ninajirachi" width={22} height={22} />
         </div>
@@ -171,17 +173,17 @@ function NowPlayingWidget() {
         </div>
         <button className="now-playing-play" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
           {isPlaying ? (
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="#000" xmlns="http://www.w3.org/2000/svg">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
               <rect x="6" y="4" width="4" height="16" />
               <rect x="14" y="4" width="4" height="16" />
             </svg>
           ) : (
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="#000" xmlns="http://www.w3.org/2000/svg">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 4L20 12L6 20V4Z" />
             </svg>
           )}
         </button>
-      </div>
+      </LiquidGlassSurface>
     </span>
   );
 }
@@ -489,19 +491,19 @@ export default function SiteFrame({ children }) {
             <div className="mac-status-tray">
               <span className="mac-icon has-popup">
                 <WifiIcon />
-                <div className="status-popup">
+                <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
                   <WifiIcon />
                   <span className="status-popup-text">Lifestyle+AI</span>
                   <CheckIcon />
-                </div>
+                </LiquidGlassSurface>
               </span>
               <span className="mac-icon has-popup">
                 <BluetoothIcon />
-                <div className="status-popup">
+                <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
                   <BluetoothIcon />
                   <span className="status-popup-text">Mustafa&apos;s airpods</span>
                   <CheckIcon />
-                </div>
+                </LiquidGlassSurface>
               </span>
               <NowPlayingWidget />
               <LiveClock />
@@ -525,6 +527,12 @@ export default function SiteFrame({ children }) {
 
       {/* Mobile dropdown navigation */}
       <Script src="/liquid-glass.js" strategy="beforeInteractive" />
+      {menuOpen && (
+        <div 
+          style={{ position: 'fixed', inset: 0, zIndex: 150 }} 
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
       <div
         className={`nav-dropdown ${menuOpen ? 'nav-dropdown-open' : ''}`}
         onClick={() => setMenuOpen(false)}
@@ -557,8 +565,8 @@ export default function SiteFrame({ children }) {
               <Image
                 src="/Lifestyle logo light version (Email Header).png"
                 alt="Lifestyle + AI"
-                width={110}
-                height={30}
+                width={135}
+                height={38}
                 style={{ objectFit: 'contain' }}
               />
             </LiquidGlassSurface>
