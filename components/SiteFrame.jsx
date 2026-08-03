@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Script from 'next/script';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ReactLenis } from 'lenis/react';
 
@@ -39,6 +40,72 @@ const HeadphonesIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>
 );
 
+const CheckIcon = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+);
+
+function LiquidGlassSurface({ as: Component = 'div', className, scale, chroma, blur = 3, children, ...props }) {
+  const ref = useRef(null);
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.liquidGlass && ref.current) {
+      const glass = window.liquidGlass(ref.current, { scale, chroma, blur });
+      return () => glass.destroy();
+    }
+  }, [scale, chroma, blur]);
+
+  return (
+    <Component ref={ref} className={`glass ${className || ''}`} {...props}>
+      {children}
+    </Component>
+  );
+}
+
+const LocationIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+);
+
+const ControlCenterIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <mask id="mcc-cutout">
+      <rect width="24" height="24" fill="white" />
+      <circle cx="18.5" cy="18.5" r="2.5" fill="black" />
+    </mask>
+    <rect x="2" y="3" width="20" height="7" rx="3.5" stroke="currentColor" strokeWidth="2" />
+    <circle cx="5.5" cy="6.5" r="2" fill="currentColor" />
+    <rect x="1" y="14" width="22" height="9" rx="4.5" fill="currentColor" mask="url(#mcc-cutout)" />
+  </svg>
+);
+
+const BatteryIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+    <rect x="2" y="7" width="17" height="10" rx="3" />
+    <path d="M22 10V14" strokeLinecap="round" />
+    <path d="M12.5 9L9.5 13.5H12.5L11.5 16L14.5 11.5H11.5L12.5 9Z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
+const VolumeIcon = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M11 5L6 9H2V15H6L11 19V5Z" />
+    <path d="M15.54 8.46A5 5 0 0 1 15.54 15.54" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
+    <path d="M19.07 4.93A10 10 0 0 1 19.07 19.07" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
+  </svg>
+);
+
+function LiveClockMobile() {
+  const [time, setTime] = useState("");
+  useEffect(() => {
+    const update = () => {
+      setTime(new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true }));
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, []);
+  return <span className="mcc-time">{time}</span>;
+}
+
 function LiveClock() {
   const [time, setTime] = useState("");
 
@@ -51,7 +118,117 @@ function LiveClock() {
     return () => clearInterval(interval);
   }, []);
 
-  return <span className="mac-clock">{time}</span>;
+  return (
+    <span className="mac-clock has-popup">
+      {time}
+      <div className="status-popup">
+        <LocationIcon />
+        <span className="status-popup-text">Bangalore, India</span>
+        <CheckIcon />
+      </div>
+    </span>
+  );
+}
+
+function NowPlayingWidget() {
+  const audioRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/ice_u_out.webm');
+      audioRef.current.loop = true;
+    }
+  }, []);
+
+  const togglePlay = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  return (
+    <span className="mac-icon has-popup" onClick={togglePlay}>
+      <HeadphonesIcon />
+      <div className="now-playing-popup">
+        <div className="now-playing-cover">
+          <Image src="/ninajirachi_cover.jpg" alt="Ice U Out by Ninajirachi" width={22} height={22} />
+        </div>
+        <div className="now-playing-info">
+          <span className="now-playing-title">ice u out</span>
+        </div>
+        <div className={`now-playing-wave ${isPlaying ? 'animated' : ''}`}>
+          <span className="bar"></span>
+          <span className="bar"></span>
+          <span className="bar"></span>
+          <span className="bar"></span>
+        </div>
+        <button className="now-playing-play" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
+          {isPlaying ? (
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#000" xmlns="http://www.w3.org/2000/svg">
+              <rect x="6" y="4" width="4" height="16" />
+              <rect x="14" y="4" width="4" height="16" />
+            </svg>
+          ) : (
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="#000" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 4L20 12L6 20V4Z" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </span>
+  );
+}
+
+function MobileMusicWidget() {
+  const audioRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/ice_u_out.webm');
+      audioRef.current.loop = true;
+    }
+  }, []);
+
+  const togglePlay = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!audioRef.current) return;
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  return (
+    <LiquidGlassSurface className="mcc-music-widget" onClick={togglePlay} scale={-140} chroma={8}>
+      <div className="mcc-music-top">
+        <Image src="/ninajirachi_cover.jpg" alt="Ice U Out" width={64} height={64} className="mcc-cover" />
+        <VolumeIcon />
+      </div>
+      <div className="mcc-music-bottom">
+        <div className="mcc-music-text">
+          <div className="mcc-music-title">ice u out</div>
+          <div className="mcc-music-artist">Ninajirachi</div>
+        </div>
+        <div className={`now-playing-wave ${isPlaying ? 'animated' : ''}`}>
+          <span className="bar"></span>
+          <span className="bar"></span>
+          <span className="bar"></span>
+          <span className="bar"></span>
+        </div>
+      </div>
+    </LiquidGlassSurface>
+  );
 }
 
 export default function SiteFrame({ children }) {
@@ -310,9 +487,23 @@ export default function SiteFrame({ children }) {
           {/* Desktop Right / System Tray */}
           <div className="site-header-nav-right nav-desktop-only">
             <div className="mac-status-tray">
-              <span className="mac-icon"><WifiIcon /></span>
-              <span className="mac-icon"><BluetoothIcon /></span>
-              <span className="mac-icon"><HeadphonesIcon /></span>
+              <span className="mac-icon has-popup">
+                <WifiIcon />
+                <div className="status-popup">
+                  <WifiIcon />
+                  <span className="status-popup-text">Lifestyle+AI</span>
+                  <CheckIcon />
+                </div>
+              </span>
+              <span className="mac-icon has-popup">
+                <BluetoothIcon />
+                <div className="status-popup">
+                  <BluetoothIcon />
+                  <span className="status-popup-text">Mustafa&apos;s airpods</span>
+                  <CheckIcon />
+                </div>
+              </span>
+              <NowPlayingWidget />
               <LiveClock />
             </div>
           </div>
@@ -324,48 +515,61 @@ export default function SiteFrame({ children }) {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
+              style={{ padding: 0, border: 'none', background: 'none', color: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              <span className="hamburger-line" />
-              <span className="hamburger-line" />
-              <span className="hamburger-line" />
+              <ControlCenterIcon />
             </button>
           </div>
         </nav>
-
-        {/* Mobile dropdown navigation */}
-        <div
-          className={`nav-dropdown ${menuOpen ? 'nav-dropdown-open' : ''}`}
-          onClick={() => setMenuOpen(false)}
-        >
-          <nav
-            className="nav-dropdown-menu"
-            onClick={(e) => e.stopPropagation()}
-            aria-label="Mobile navigation"
-          >
-            <a
-              href="#projects"
-              className="nav-dropdown-link"
-              onClick={() => setMenuOpen(false)}
-            >
-              Projects
-            </a>
-            <a
-              href="#about"
-              className="nav-dropdown-link"
-              onClick={() => setMenuOpen(false)}
-            >
-              About
-            </a>
-            <a
-              href="#contact"
-              className="nav-dropdown-link"
-              onClick={() => setMenuOpen(false)}
-            >
-              Contact
-            </a>
-          </nav>
-        </div>
       </header>
+
+      {/* Mobile dropdown navigation */}
+      <Script src="/liquid-glass.js" strategy="beforeInteractive" />
+      <div
+        className={`nav-dropdown ${menuOpen ? 'nav-dropdown-open' : ''}`}
+        onClick={() => setMenuOpen(false)}
+      >
+        <div className="mcc-container" onClick={(e) => e.stopPropagation()}>
+          <div className="mcc-header">
+            <LiveClockMobile />
+            <BatteryIcon />
+          </div>
+          
+          <div className="mcc-grid-top">
+            <div className="mcc-col-left">
+              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
+                <WifiIcon /> <span>Lifestyle+ai</span>
+              </LiquidGlassSurface>
+              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
+                <HeadphonesIcon /> <span>Mustafa&apos;s airpods</span>
+              </LiquidGlassSurface>
+              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
+                <LocationIcon /> <span>Bangalore, India</span>
+              </LiquidGlassSurface>
+            </div>
+            <div className="mcc-col-right">
+              <MobileMusicWidget />
+            </div>
+          </div>
+
+          <div className="mcc-grid-middle">
+            <LiquidGlassSurface as="a" href="#about" className="mcc-btn" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>
+              <Image
+                src="/Lifestyle logo light version (Email Header).png"
+                alt="Lifestyle + AI"
+                width={110}
+                height={30}
+                style={{ objectFit: 'contain' }}
+              />
+            </LiquidGlassSurface>
+            <LiquidGlassSurface as="a" href="#projects" className="mcc-btn" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>Projects</LiquidGlassSurface>
+          </div>
+          
+          <div className="mcc-grid-bottom">
+            <LiquidGlassSurface as="a" href="#contact" className="mcc-btn mcc-btn-full" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>Contact Us</LiquidGlassSurface>
+          </div>
+        </div>
+      </div>
 
       <div className={`site-shell ${loading ? 'site-shell-loading' : ''}`}>
         {children}
