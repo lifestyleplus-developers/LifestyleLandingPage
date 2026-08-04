@@ -48,10 +48,10 @@ export default function HomePage() {
 
       <ProjectScroller />
 
-      <CapabilityScroller />
+      <div className="bg-white w-full relative z-10">
+        <CapabilityScroller />
 
       <footer id="contact" className="story-footer-main">
-        <span className="footer-line" aria-hidden="true"></span>
         <div className="footer-contact-block">
           <h2>Contact Us</h2>
           <p>
@@ -65,9 +65,9 @@ export default function HomePage() {
             <span>Bengaluru, India</span>
           </div>
         </div>
-        <span className="footer-divider" aria-hidden="true"></span>
         <p>© {new Date().getFullYear()} Lifestyle + AI</p>
       </footer>
+      </div>
     </main>
   );
 }

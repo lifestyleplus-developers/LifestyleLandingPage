@@ -124,7 +124,6 @@ function LiveClock() {
     <span className="mac-clock has-popup">
       {time}
       <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
-        <LocationIcon />
         <span className="status-popup-text">Bangalore, India</span>
         <CheckIcon />
       </LiquidGlassSurface>
@@ -138,8 +137,15 @@ function NowPlayingWidget() {
 
   useEffect(() => {
     if (!audioRef.current) {
-      audioRef.current = new Audio('/ice_u_out.webm');
-      audioRef.current.loop = true;
+      const audio = new Audio('/iPod Touch Ninajirachi.mp3');
+      audio.loop = true;
+      audio.addEventListener('timeupdate', () => {
+        if (audio.currentTime >= 197) {
+          audio.currentTime = 0;
+          audio.play();
+        }
+      });
+      audioRef.current = audio;
     }
   }, []);
 
@@ -163,7 +169,7 @@ function NowPlayingWidget() {
           <Image src="/ninajirachi_cover.jpg" alt="Ice U Out by Ninajirachi" width={22} height={22} />
         </div>
         <div className="now-playing-info">
-          <span className="now-playing-title">ice u out</span>
+          <span className="now-playing-title">iPod Touch</span>
         </div>
         <div className={`now-playing-wave ${isPlaying ? 'animated' : ''}`}>
           <span className="bar"></span>
@@ -194,8 +200,15 @@ function MobileMusicWidget() {
 
   useEffect(() => {
     if (!audioRef.current) {
-      audioRef.current = new Audio('/ice_u_out.webm');
-      audioRef.current.loop = true;
+      const audio = new Audio('/iPod Touch Ninajirachi.mp3');
+      audio.loop = true;
+      audio.addEventListener('timeupdate', () => {
+        if (audio.currentTime >= 197) {
+          audio.currentTime = 0;
+          audio.play();
+        }
+      });
+      audioRef.current = audio;
     }
   }, []);
 
@@ -219,7 +232,7 @@ function MobileMusicWidget() {
       </div>
       <div className="mcc-music-bottom">
         <div className="mcc-music-text">
-          <div className="mcc-music-title">ice u out</div>
+          <div className="mcc-music-title">iPod Touch</div>
           <div className="mcc-music-artist">Ninajirachi</div>
         </div>
         <div className={`now-playing-wave ${isPlaying ? 'animated' : ''}`}>
@@ -478,7 +491,7 @@ export default function SiteFrame({ children }) {
           {/* Center Brand */}
           <a href="#about" className="site-header-brand" aria-label="Lifestyle + AI">
             <Image
-              src="/Lifestyle logo light version (Email Header).png"
+              src="/lifestyle-logo-black.svg"
               alt="Lifestyle + AI"
               width={160}
               height={42}

@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   --bg: #030303;
   --bg-soft: #0d0d0d;
@@ -885,7 +889,7 @@ body.is-loading {
 
 .section-intro h2 {
   margin: 0;
-  color: var(--text);
+  color: #000000;
   font-size: clamp(3rem, 6vw, 5.4rem);
   line-height: 0.94;
   letter-spacing: -0.05em;
@@ -893,7 +897,7 @@ body.is-loading {
 
 .section-intro p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(0, 0, 0, 0.7);
   font-size: clamp(1rem, 1.5vw, 1.16rem);
   max-width: 46ch;
 }
@@ -944,24 +948,23 @@ body.is-loading {
   min-height: 74px;
   padding: 0.95rem 1.6rem;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background:
-    linear-gradient(180deg, rgba(23, 23, 23, 0.98) 0%, rgba(13, 13, 13, 0.98) 100%);
-  color: #f5f5f5;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 100%);
+  color: #000000;
   font-size: clamp(1.05rem, 1.7vw, 1.35rem);
   font-weight: 600;
   letter-spacing: -0.02em;
   white-space: nowrap;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.06) inset,
-    0 24px 50px -34px rgba(0, 0, 0, 0.7);
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 24px 50px -34px rgba(0, 0, 0, 0.3);
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
 }
 
 .carousel-pill:hover {
-  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.75);
-  background: #171717;
-  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.4);
+  background: #fdfdfd;
+  border-color: rgba(0, 0, 0, 0.2);
 }
 
 .member-section {
@@ -1429,6 +1432,8 @@ body.is-loading {
 }
 
 .story-footer-main {
+  --text: #000000;
+  --muted: rgba(0, 0, 0, 0.7);
   padding: 5rem 1rem 0;
   display: grid;
   justify-items: center;
@@ -1768,10 +1773,11 @@ body.is-loading {
 /* MAC-STYLE NAVBAR */
 .site-header-bar.mac-style-nav {
   padding: 0;
-  background: rgba(0, 0, 0, 0.85);
+  background: rgba(255, 255, 255, 0.85);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: #000000;
   height: 48px;
   display: flex;
   align-items: center;
@@ -1805,7 +1811,7 @@ body.is-loading {
   padding: 0;
   opacity: 0.85;
   transition: opacity 0.2s;
-  color: #fff;
+  color: #000000;
   text-decoration: none;
 }
 
@@ -1817,7 +1823,7 @@ body.is-loading {
   display: flex;
   align-items: center;
   gap: 14px;
-  color: #fff;
+  color: #000000;
 }
 
 .mac-icon {
@@ -1888,7 +1894,7 @@ body.is-loading {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 1000;
   pointer-events: none;
-  color: #fff;
+  color: #000000;
 }
 
 .has-popup:hover .status-popup {
@@ -2172,4 +2178,62 @@ body.is-loading {
 }
 .mcc-btn-full {
   width: 100%;
+}
+
+/* Retro Grid Background */
+.retro-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  z-index: 0;
+  background-color: #ffffff;
+  color: #000000;
+}
+.retro-wrapper > *:not(.retro-grid-container) {
+  position: relative;
+  z-index: 1;
+}
+
+.retro-grid-container {
+  pointer-events: none;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  opacity: 0.85;
+  perspective: 200px;
+  z-index: 0;
+}
+
+.retro-grid-perspective {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(35deg);
+}
+
+.retro-grid {
+  position: absolute;
+  background-repeat: repeat;
+  background-size: 60px 60px;
+  height: 300vh;
+  top: -100vh;
+  left: 0;
+  right: 0;
+  margin-left: -50%;
+  transform-origin: 100% 0 0;
+  width: 600vw;
+  background-image: linear-gradient(to right, rgba(0, 0, 0, 0.2) 1px, transparent 0), linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 1px, transparent 0);
+  animation: retro-grid-anim 15s linear infinite;
+}
+
+.retro-grid-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #ffffff 10%, transparent 90%);
+}
+
+@keyframes retro-grid-anim {
+  0% { transform: translateY(-30px); }
+  100% { transform: translateY(0); }
 }
