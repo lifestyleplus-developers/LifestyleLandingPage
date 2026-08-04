@@ -46,7 +46,7 @@ export function TypingAnimation({
 
   return (
     <span className={`inline-flex items-center relative whitespace-nowrap ${className}`}>
-      <span className="!inline-block">{text}</span>
+      <span className="!inline-block">{text || "\u200B"}</span>
       <motion.span 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
