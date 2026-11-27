@@ -44,7 +44,7 @@ export default function ContactSection() {
         style={{ opacity: introOpacity, scale: introScale }}
       >
         <div className="footer-contact-block m-0" style={{ "--text": "#000000" }}>
-          <h2 className="m-0">Contact Us</h2>
+          <h2 className="m-0">Let&apos;s build yours.</h2>
         </div>
         <p className="text-black/65 mt-2 text-base md:text-lg max-w-2xl mx-auto leading-relaxed font-normal">
           Every product we’ve built started with a simple message.

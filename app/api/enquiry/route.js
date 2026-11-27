@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { validateEnquiry, formatEnquiry } from '../../../lib/enquiry';
+import { validateEnquiry, formatEnquiry, describeServices } from '../../../lib/enquiry';
 
 /** Where enquiries go. Secrets come from env vars; recipients default to the site owner. */
 const WHATSAPP_TO = process.env.ENQUIRY_WHATSAPP_PHONE || '+917204094741';
@@ -41,13 +41,13 @@ async function sendWhatsApp(text) {
   }
 }
 
-async function sendEmail(text, { services, name }) {
+async function sendEmail(text, { services, other, name }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error('RESEND_API_KEY is not set');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry from ${name}: ${services.join(', ')}`, text }),
+    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry from ${name}: ${describeServices({ services, other })}`, text }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) {

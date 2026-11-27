@@ -23,11 +23,11 @@ export default function ProjectScroller() {
   const scale = useTransform(scrollYProgress, [0, 1], [0.96, 1]);
 
   return (
-    <div id="projects" className="w-full relative z-10 pt-20 pb-32 font-[family-name:var(--font-helvetica-neue)] bg-[#030303]">
+    <div id="projects" className="w-full relative z-10 pt-20 pb-32 font-[family-name:var(--font-helvetica-neue)] bg-[#000]">
       <section ref={textRef} className="flex flex-col items-center justify-center text-center mb-24 mt-12 px-4 relative z-20">
         <motion.h2
           style={{ opacity, scale }}
-          className="text-[clamp(3rem,6vw,5.4rem)] font-bold leading-[0.94] tracking-[-0.05em] text-white max-w-[920px] text-balance m-0"
+          className="text-[clamp(3rem,6vw,5rem)] font-normal leading-[0.94] tracking-[-0.05em] text-white max-w-[920px] text-balance m-0"
         >
           We've built things that started just like your idea
         </motion.h2>

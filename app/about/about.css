@@ -107,7 +107,7 @@
   background:
     radial-gradient(60% 50% at 80% 30%, rgba(255, 145, 105, 0.18), transparent 70%),
     radial-gradient(50% 50% at 20% 80%, rgba(255, 210, 130, 0.12), transparent 70%),
-    #030303;
+    #000;
 }
 .about-stage-grid {
   display: grid;
@@ -384,9 +384,9 @@
   padding: clamp(5rem, 10vw, 8rem) 1.5rem clamp(6rem, 12vw, 9rem);
   /* Same blurred sunset as the home contact section, so the glass form matches. */
   background:
-    linear-gradient(180deg, #030303 0%, rgba(3, 3, 3, 0.35) 22%, rgba(0, 0, 0, 0.3) 100%),
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.35) 22%, rgba(0, 0, 0, 0.3) 100%),
     url('/footer-blurred.jpg') center / cover no-repeat,
-    #030303;
+    #000;
   text-align: center;
 }
 .about-cta-title {

@@ -2,11 +2,15 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check, Globe, MessageCircle, Rocket, Smartphone, Sparkles, Workflow, X } from "lucide-react";
 import { useTypewriter } from "./useTypewriter";
 import {
   SERVICE_OPTIONS,
   DETAILS_MAX_LENGTH,
   NAME_MAX_LENGTH,
+  OTHER_SERVICE,
+  OTHER_MIN_LENGTH,
+  OTHER_MAX_LENGTH,
   NAME_MIN_LENGTH,
   DEFAULT_COUNTRY_CODE,
   COUNTRY_CODES,
@@ -22,12 +26,22 @@ const STEPS = [
   { key: "phone", question: "What's your number so we can send you a quote?" },
 ];
 const LAST_STEP = STEPS.length - 1;
+
+/** Icon for each service tile (same family as the "what we build" band). */
+const SERVICE_ICONS = {
+  "AI Product": Sparkles,
+  "Mobile App": Smartphone,
+  Website: Globe,
+  "Backend / Automation": Workflow,
+  MVP: Rocket,
+  "Something else": MessageCircle,
+};
 const SLIDE_DISTANCE = 40;
 
 /** Country is stored by name (+1 is shared by the US and Canada). */
 const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === DEFAULT_COUNTRY_CODE);
 /** `website` is the hidden bot trap (browsers don't autofill it, unlike "company"). */
-const EMPTY_FORM = { services: [], details: "", name: "", country: DEFAULT_COUNTRY.name, phone: "", website: "" };
+const EMPTY_FORM = { services: [], other: "", details: "", name: "", country: DEFAULT_COUNTRY.name, phone: "", website: "" };
 
 /** Focus an input as soon as its step has slid in (it mounts after the old step leaves). */
 const focusOnMount = (el) => el?.focus({ preventScroll: true });
@@ -74,12 +88,15 @@ export default function ContactForm({ glass = false }) {
 
   const toggleService = (service) => {
     setError("");
-    setForm((prev) => ({
-      ...prev,
-      services: prev.services.includes(service)
-        ? prev.services.filter((s) => s !== service)
-        : [...prev.services, service],
-    }));
+    setForm((prev) => {
+      const removing = prev.services.includes(service);
+      return {
+        ...prev,
+        services: removing ? prev.services.filter((s) => s !== service) : [...prev.services, service],
+        // Un-picking "something else" also clears what was typed into it.
+        other: removing && service === OTHER_SERVICE ? "" : prev.other,
+      };
+    });
   };
 
   const country = COUNTRY_CODES.find((c) => c.name === form.country) || DEFAULT_COUNTRY;
@@ -87,7 +104,7 @@ export default function ContactForm({ glass = false }) {
   const typedOwnCode = form.phone.trim().startsWith("+");
 
   const submit = async () => {
-    const enquiry = { services: form.services, details: form.details, name: form.name, phone: fullPhone, website: form.website };
+    const enquiry = { services: form.services, other: form.other, details: form.details, name: form.name, phone: fullPhone, website: form.website };
     const { error: invalid } = validateEnquiry(enquiry);
     if (invalid) {
       setError(invalid);
@@ -119,6 +136,10 @@ export default function ContactForm({ glass = false }) {
     if (step === 0) {
       if (form.services.length === 0) {
         setError("Please choose at least one.");
+        return;
+      }
+      if (form.services.includes(OTHER_SERVICE) && form.other.trim().length < OTHER_MIN_LENGTH) {
+        setError("Please tell us what else you need.");
         return;
       }
       goTo(1);
@@ -207,6 +228,35 @@ export default function ContactForm({ glass = false }) {
               <div className="contact-form-chips" role="group" aria-labelledby="contact-q-0">
                 {SERVICE_OPTIONS.map((option) => {
                   const selected = form.services.includes(option);
+                  const Icon = SERVICE_ICONS[option];
+                  // "Something else", once picked, becomes a text box inside its own tile (same size, no reflow).
+                  if (option === OTHER_SERVICE && selected) {
+                    return (
+                      <div key={option} className="contact-form-chip is-selected contact-form-chip--other">
+                        <input
+                          ref={focusOnMount}
+                          className="contact-form-other-input"
+                          type="text"
+                          placeholder="Type it here"
+                          aria-label="Something else: what do you need?"
+                          maxLength={OTHER_MAX_LENGTH}
+                          value={form.other}
+                          onChange={(e) => update("other", e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="contact-form-other-clear"
+                          aria-label="Remove something else"
+                          onClick={() => toggleService(option)}
+                        >
+                          <X size={12} strokeWidth={2.5} aria-hidden="true" />
+                        </button>
+                        <span className="contact-form-chip-check" aria-hidden="true">
+                          <Check size={11} strokeWidth={3.5} />
+                        </span>
+                      </div>
+                    );
+                  }
                   return (
                     <button
                       key={option}
@@ -215,12 +265,12 @@ export default function ContactForm({ glass = false }) {
                       aria-pressed={selected}
                       onClick={() => toggleService(option)}
                     >
-                      {selected && (
-                        <svg className="contact-form-chip-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                          <path d="M20 6 9 17l-5-5" />
-                        </svg>
-                      )}
-                      {option}
+                      {Icon && <Icon className="contact-form-chip-icon" size={18} strokeWidth={1.75} aria-hidden="true" />}
+                      <span className="contact-form-chip-label">{option}</span>
+                      {/* Corner badge: shown when selected, never changes the tile's size. */}
+                      <span className="contact-form-chip-check" aria-hidden="true">
+                        <Check size={11} strokeWidth={3.5} />
+                      </span>
                     </button>
                   );
                 })}
