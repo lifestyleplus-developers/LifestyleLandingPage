@@ -2,9 +2,28 @@
 
 import { motion, useMotionValue, useSpring, useMotionTemplate } from "framer-motion";
 import { useRef } from "react";
+import { useLenis } from "lenis/react";
+
+/** Space (px) left above an in-page target so it isn't tucked under the fixed header. */
+const IN_PAGE_OFFSET = -96;
 
 export default function ClippedCircleButton({ children, href, className = "" }) {
   const ref = useRef(null);
+  const lenis = useLenis();
+  // "#section" links scroll smoothly within the page; anything else opens in a new tab.
+  const isInPage = typeof href === "string" && href.startsWith("#");
+
+  const handleClick = (event) => {
+    if (!isInPage) return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    event.preventDefault();
+    if (lenis) {
+      lenis.scrollTo(target, { offset: IN_PAGE_OFFSET, duration: 1.2 });
+    } else {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
   
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -27,8 +46,8 @@ export default function ClippedCircleButton({ children, href, className = "" }) 
     <a
       ref={ref}
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      onClick={handleClick}
+      {...(isInPage ? {} : { target: "_blank", rel: "noopener noreferrer" })}
       onMouseMove={handleMouseMove}
       onMouseEnter={() => radius.set(65)}
       onMouseLeave={() => radius.set(0)}

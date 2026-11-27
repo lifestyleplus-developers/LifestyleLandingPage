@@ -46,7 +46,7 @@ export default function ContactSection() {
         <div className="footer-contact-block m-0" style={{ "--text": "#000000" }}>
           <h2 className="m-0">Contact Us</h2>
         </div>
-        <p className="text-black/80 mt-2 text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-medium">
+        <p className="text-black/65 mt-2 text-base md:text-lg max-w-2xl mx-auto leading-relaxed font-normal">
           Every product we’ve built started with a simple message.
         </p>
       </motion.div>
@@ -74,7 +74,7 @@ export default function ContactSection() {
         <div className="absolute inset-0 bg-black/30 pointer-events-none"></div>
 
         {/* Enquiry form, centred on the image; the image grows to fit it on small screens. */}
-        <div className="relative z-20 flex items-center justify-center px-5 pt-16 pb-20">
+        <div id="enquiry" className="relative z-20 flex items-center justify-center px-5 pt-16 pb-20">
           <div className="w-full max-w-[460px]">
             <ContactForm glass />
           </div>

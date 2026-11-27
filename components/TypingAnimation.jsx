@@ -1,48 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { motion } from "framer-motion";
+import { useTypewriter } from "./useTypewriter";
 
-export function TypingAnimation({ 
-  words = [], 
-  typingSpeed = 200, 
-  deletingSpeed = 50, 
+export function TypingAnimation({
+  words = [],
+  typingSpeed = 200,
+  deletingSpeed = 50,
   pauseDuration = 2000,
-  className = "" 
+  className = ""
 }) {
-  const [text, setText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
-
-  useEffect(() => {
-    if (!words || words.length === 0) return;
-
-    const currentWord = words[wordIndex];
-    let timeout;
-
-    if (!isDeleting) {
-      if (text.length < currentWord.length) {
-        timeout = setTimeout(() => {
-          setText(currentWord.slice(0, text.length + 1));
-        }, typingSpeed);
-      } else {
-        timeout = setTimeout(() => {
-          setIsDeleting(true);
-        }, pauseDuration);
-      }
-    } else {
-      if (text.length > 0) {
-        timeout = setTimeout(() => {
-          setText(currentWord.slice(0, text.length - 1));
-        }, deletingSpeed);
-      } else {
-        setIsDeleting(false);
-        setWordIndex((prev) => (prev + 1) % words.length);
-      }
-    }
-
-    return () => clearTimeout(timeout);
-  }, [text, isDeleting, wordIndex, words, typingSpeed, deletingSpeed, pauseDuration]);
+  const text = useTypewriter(words, { typingSpeed, deletingSpeed, pauseDuration });
 
   return (
     <span className={`inline-flex items-center relative whitespace-nowrap ${className}`}>

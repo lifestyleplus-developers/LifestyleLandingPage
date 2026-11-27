@@ -83,7 +83,7 @@ export default function ProjectScroller() {
                   </motion.div>
                 </button>
                 <p
-                  className="mt-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] transition-colors duration-300"
+                  className="mt-2 text-[0.7rem] font-medium lowercase tracking-[0.14em] transition-colors duration-300"
                   style={{ color: activeId === project.id ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.3)" }}
                 >
                   {project.tags.join(" · ")}

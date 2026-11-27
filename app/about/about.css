@@ -7,7 +7,7 @@
   width: 100%;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--about-ink);
-  background: #faf7f0;
+  background: #fff;
 }
 
 /* ── Intro ─────────────────────────────────────────── */
@@ -89,7 +89,7 @@
 .about-stage-sketch {
   margin-top: -64px; /* sit under the sticky tracker */
   padding-top: calc(clamp(3rem, 6vw, 5rem) + 64px);
-  background-color: #faf7f0;
+  background-color: #fff;
   background-image:
     linear-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px),
     linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
@@ -122,7 +122,7 @@
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: var(--about-muted);
 }
 .about-stage-title {
@@ -268,7 +268,7 @@
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: rgba(0, 0, 0, 0.45);
 }
 .wf-nav { grid-column: 1 / -1; height: 26px; }
@@ -323,7 +323,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.2em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: rgba(255, 255, 255, 0.65);
 }
 .about-launch-title {

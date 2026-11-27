@@ -54,7 +54,7 @@ export const STAGES = [
     number: '04',
     title: 'Shipped, smoothly.',
     body: [
-      "In about a year and a half we've shipped 8+ projects, from an AI cake designer to hotel operations apps, and one of our products is live in the Middle East.",
+      "In about a year and a half we've shipped 8+ projects, from an AI cake designer to hotel operations apps, and our products are live in both India and the Middle East.",
       "Smooth delivery isn't a slogan for us. It's the part we obsess over.",
     ],
   },
@@ -63,7 +63,7 @@ export const STAGES = [
 export const STATS = [
   { value: '8+', label: 'projects shipped' },
   { value: '1.5', label: 'years building' },
-  { value: 'ME', label: 'live in the Middle East' },
+  { value: '2', label: 'regions live: India & Middle East' },
 ];
 
 export const CODE_LINES = [

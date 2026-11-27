@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import CapabilityScroller from '../components/CapabilityScroller';
+import AboutBrief from '../components/AboutBrief';
 import HeroCtaBand from '../components/HeroCtaBand';
 import ProjectScroller from '../components/ProjectScroller';
 import { TypingAnimation } from '../components/TypingAnimation';
@@ -21,7 +22,7 @@ export default function HomePage() {
               style={{ objectFit: 'cover' }}
             />
             <ClippedCircleButton
-              href="mailto:mustafa@lifestyleplusai.com"
+              href="#enquiry"
               className="screen-join-btn"
             >
               start a convo
@@ -49,6 +50,7 @@ export default function HomePage() {
       <ProjectScroller />
 
       <div className="bg-white w-full relative z-10">
+        <AboutBrief />
         <CapabilityScroller />
 
       <ContactSection />

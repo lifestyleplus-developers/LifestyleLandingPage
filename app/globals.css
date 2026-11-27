@@ -27,7 +27,25 @@ body {
   cursor: url("data:image/svg+xml;charset=UTF-8,%3csvg width='24' height='24' viewBox='0 0 24 24' fill='white' stroke='black' stroke-width='1.5' stroke-linejoin='round' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M4 2L20 12.5L12.5 14L10 22L4 2Z' /%3e%3c/svg%3e"), auto;
 }
 
-a, button, .btn, .nav-desktop, .site-header-brand, .nav-dropdown-link, .nav-mobile-toggle, .screen-join-btn, .carousel-pill {
+/* House style: every piece of text on the site is shown in lowercase. */
+body {
+  text-transform: lowercase;
+}
+/* Browsers exclude form controls from inherited text styles, so opt them in. */
+button,
+select,
+option,
+input::placeholder,
+textarea::placeholder {
+  text-transform: lowercase;
+}
+/* What visitors type is shown exactly as they type it. */
+input,
+textarea {
+  text-transform: none;
+}
+
+a, button, .btn, .nav-desktop, .site-header-brand, .nav-dropdown-link, .nav-mobile-toggle, .screen-join-btn {
   cursor: pointer !important;
 }
 
@@ -154,7 +172,7 @@ body.is-loading {
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
+  text-transform: lowercase;
 }
 
 .nav-desktop {
@@ -366,7 +384,7 @@ body.is-loading {
 }
 
 .eyebrow {
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.2em;
   font-size: 0.72rem;
   color: rgba(255, 255, 255, 0.78);
@@ -443,7 +461,7 @@ body.is-loading {
   letter-spacing: -0.06em;
   text-align: center;
   line-height: 0.92;
-  text-transform: none;
+  text-transform: lowercase;
   transition: transform 0.2s ease;
   will-change: transform, opacity, filter;
 }
@@ -542,7 +560,7 @@ body.is-loading {
   font-weight: 700;
   font-size: clamp(0.55rem, 1.2vw, 0.9rem);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   padding: 0.5em 1em;
   border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -592,7 +610,7 @@ body.is-loading {
 .trusted-label {
   font-size: 0.72rem;
   letter-spacing: 0.18em;
-  text-transform: uppercase;
+  text-transform: lowercase;
   color: #9a9a9a;
   font-weight: 400;
   margin-bottom: 0;
@@ -782,7 +800,7 @@ body.is-loading {
 .project-scroll-tag {
   margin: 0;
   color: rgba(17, 17, 17, 0.58);
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.16em;
   font-size: 0.72rem;
 }
@@ -874,7 +892,7 @@ body.is-loading {
 
 .project-tag {
   font-size: 0.7rem;
-  text-transform: uppercase;
+  text-transform: lowercase;
   letter-spacing: 0.12em;
   margin: 0 0 0.6rem;
   color: var(--accent);
@@ -930,11 +948,15 @@ body.is-loading {
   will-change: transform, opacity;
 }
 
-.carousel-track {
+/* "What we build" marquee: a slim white band of small, wide-spaced labels with icons. */
+.capability-band {
   display: flex;
   width: 100%;
   overflow: hidden;
-  padding: 0.8rem 0 0.4rem;
+  padding: 18px 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
 }
 
 .carousel-row {
@@ -950,30 +972,31 @@ body.is-loading {
   animation-play-state: paused;
 }
 
-.carousel-pill {
+.capability-item {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 74px;
-  padding: 0.95rem 1.6rem;
-  border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background: linear-gradient(180deg, #ffffff 0%, #f4f4f4 100%);
-  color: #000000;
-  font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  gap: 12px;
+  color: rgba(0, 0, 0, 0.62);
   white-space: nowrap;
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 1) inset,
-    0 24px 50px -34px rgba(0, 0, 0, 0.3);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
 }
-
-.carousel-pill:hover {
-  box-shadow: 0 20px 40px -28px rgba(0, 0, 0, 0.4);
-  background: #fdfdfd;
-  border-color: rgba(0, 0, 0, 0.2);
+.capability-item svg {
+  flex-shrink: 0;
+  color: #000;
+}
+.capability-item-label {
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+}
+.capability-item:hover .capability-item-label {
+  color: #000;
+  text-decoration-color: currentColor;
 }
 
 .member-section {
@@ -1149,9 +1172,13 @@ body.is-loading {
     animation-duration: 34s;
   }
 
-  .carousel-pill {
-    font-size: 0.9rem;
-    padding: 0.55rem 1rem;
+  .capability-band {
+    padding: 14px 0;
+  }
+
+  .capability-item-label {
+    font-size: 13px;
+    letter-spacing: 0.14em;
   }
 
   .capability-section {
@@ -1720,7 +1747,6 @@ body.is-loading {
     animation-play-state: running;
   }
 
-  .carousel-pill:hover,
   .skill-card:hover {
     transform: none;
   }
@@ -2117,7 +2143,7 @@ body.is-loading {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.42px;
-  text-transform: uppercase;
+  text-transform: lowercase;
   font-variant-numeric: tabular-nums;
 }
 .mcc-header svg {
@@ -2332,6 +2358,99 @@ body.is-loading {
   color: #000;
 }
 
+/* Home: short "about us" brief, linking to /about. */
+.about-brief {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.75rem, 3vw, 2.5rem);
+  width: 100%;
+  padding: clamp(4.5rem, 8vw, 6.5rem) 1.5rem 0;
+  text-align: center;
+}
+.about-brief-intro {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  max-width: 760px;
+}
+.about-brief-intro h2 {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #000;
+  text-wrap: balance;
+}
+.about-brief-intro p {
+  max-width: 56ch;
+  margin: 0;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.6;
+  color: rgba(0, 0, 0, 0.65);
+}
+/* Stats: no boxes, just numbers split by hairlines, labels styled like the marquee. */
+.about-brief-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 680px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-brief-stats li {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 14px;
+}
+.about-brief-stats li + li {
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
+}
+.about-brief-stats strong {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: #000;
+}
+.about-brief-stats span {
+  max-width: 18ch;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgba(0, 0, 0, 0.55);
+}
+.about-brief-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: #000;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.about-brief-link:hover {
+  transform: translateY(-2px);
+}
+.about-brief-link span {
+  transition: transform 0.2s ease;
+}
+.about-brief-link:hover span {
+  transform: translateX(3px);
+}
+.about-brief-link:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+
 /* Contact enquiry form: one question at a time, Tally style. */
 .contact-form-card {
   position: relative;
@@ -2368,7 +2487,6 @@ body.is-loading {
 .contact-form-card--glass .mcc-gloss {
   width: min(220px, 100% - 48px);
 }
-.contact-form-card--glass .contact-form-step,
 .contact-form-card--glass .contact-form-back {
   color: rgba(0, 0, 0, 0.55);
 }
@@ -2384,9 +2502,11 @@ body.is-loading {
   background: rgba(255, 255, 255, 0.55);
 }
 .contact-form-card--glass .contact-form-chip:hover,
-.contact-form-card--glass .contact-form-chip.is-selected,
 .contact-form-card--glass .contact-form-input:focus {
   background: rgba(255, 255, 255, 0.85);
+}
+.contact-form-card--glass .contact-form-chip.is-selected {
+  background: rgba(255, 255, 255, 0.95);
 }
 .contact-form-card--glass .contact-form-chip.is-selected,
 .contact-form-card--glass .contact-form-input:focus {
@@ -2403,19 +2523,11 @@ body.is-loading {
   color: rgba(0, 0, 0, 0.65);
 }
 
-.contact-form-step {
-  margin: 0;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(0, 0, 0, 0.35);
-}
 .contact-form-dots {
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin: 12px 0 22px;
+  margin: 4px 0 22px;
 }
 .contact-form-dots span {
   width: 8px;
@@ -2463,9 +2575,23 @@ body.is-loading {
 .contact-form-chip:active {
   transform: scale(0.97);
 }
+/* Selected: a soft tint, a crisper outline and a small tick. */
+.contact-form-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .contact-form-chip.is-selected {
-  border-color: #000;
-  background: #fff;
+  border-color: rgba(0, 0, 0, 0.85);
+  background: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.85);
+}
+.contact-form-chip-check {
+  flex-shrink: 0;
+}
+/* Step 1 has only Next: keep it on the right like the other steps. */
+.contact-form-actions.contact-form-actions--end {
+  justify-content: flex-end;
 }
 .contact-form-input {
   width: 100%;

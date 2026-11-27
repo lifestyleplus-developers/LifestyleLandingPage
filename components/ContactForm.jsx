@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useTypewriter } from "./useTypewriter";
 import {
   SERVICE_OPTIONS,
   DETAILS_MAX_LENGTH,
   DEFAULT_COUNTRY_CODE,
   COUNTRY_CODES,
+  examplesFor,
   composePhone,
   validateEnquiry,
 } from "../lib/enquiry";
@@ -21,14 +23,14 @@ const SLIDE_DISTANCE = 40;
 
 /** Country is stored by name (+1 is shared by the US and Canada). */
 const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === DEFAULT_COUNTRY_CODE);
-const EMPTY_FORM = { service: "", details: "", country: DEFAULT_COUNTRY.name, phone: "", company: "" };
+const EMPTY_FORM = { services: [], details: "", country: DEFAULT_COUNTRY.name, phone: "", company: "" };
 
 /** Focus an input as soon as its step has slid in (it mounts after the old step leaves). */
 const focusOnMount = (el) => el?.focus({ preventScroll: true });
 
 /**
- * One-question-at-a-time enquiry form (Tally style). Choosing a service moves
- * straight on; details and number use Next. The enquiry is sent to the site
+ * One-question-at-a-time enquiry form (Tally style). Step 1 allows several
+ * services; every step moves on with Next. The enquiry is sent to the site
  * owner's WhatsApp and email by /api/enquiry. `glass` gives it the mobile
  * menu's glass surface, for use over an image.
  */
@@ -42,6 +44,18 @@ export default function ContactForm({ glass = false }) {
   const [error, setError] = useState("");
   const reduceMotion = useReducedMotion();
 
+  // Step 2's placeholder types out example ideas for the chosen services.
+  const servicesKey = form.services.join("|");
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const examples = useMemo(() => examplesFor(form.services), [servicesKey]);
+  const typedExample = useTypewriter(examples, {
+    typingSpeed: 55,
+    deletingSpeed: 25,
+    pauseDuration: 1600,
+    active: step === 1 && !form.details && !reduceMotion,
+  });
+  const detailsPlaceholder = `e.g. ${reduceMotion ? examples[0] : typedExample}`;
+
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const goTo = (next) => {
@@ -50,11 +64,14 @@ export default function ContactForm({ glass = false }) {
     setStep(next);
   };
 
-  const chooseService = (service) => {
-    update("service", service);
-    setDirection(1);
+  const toggleService = (service) => {
     setError("");
-    setStep(1);
+    setForm((prev) => ({
+      ...prev,
+      services: prev.services.includes(service)
+        ? prev.services.filter((s) => s !== service)
+        : [...prev.services, service],
+    }));
   };
 
   const country = COUNTRY_CODES.find((c) => c.name === form.country) || DEFAULT_COUNTRY;
@@ -62,7 +79,7 @@ export default function ContactForm({ glass = false }) {
   const typedOwnCode = form.phone.trim().startsWith("+");
 
   const submit = async () => {
-    const enquiry = { service: form.service, details: form.details, phone: fullPhone, company: form.company };
+    const enquiry = { services: form.services, details: form.details, phone: fullPhone, company: form.company };
     const { error: invalid } = validateEnquiry(enquiry);
     if (invalid) {
       setError(invalid);
@@ -91,6 +108,14 @@ export default function ContactForm({ glass = false }) {
 
   const onNext = (event) => {
     event.preventDefault();
+    if (step === 0) {
+      if (form.services.length === 0) {
+        setError("Please choose at least one.");
+        return;
+      }
+      goTo(1);
+      return;
+    }
     if (step === 1) {
       if (form.details.trim().length < 3) {
         setError("Please tell us a little about it.");
@@ -125,7 +150,8 @@ export default function ContactForm({ glass = false }) {
   return (
     <div className={cardClass}>
       {gloss}
-      <p className="contact-form-step">Step {step + 1} of {STEPS.length}</p>
+      {/* Progress dots; the label for screen readers replaces the old "Step X of 3" text. */}
+      <span className="sr-only">Step {step + 1} of {STEPS.length}</span>
       <div className="contact-form-dots" aria-hidden="true">
         {STEPS.map((s, i) => (
           <span key={s.key} className={i <= step ? "is-on" : ""} />
@@ -159,18 +185,29 @@ export default function ContactForm({ glass = false }) {
           <h3 className="contact-form-question" id={`contact-q-${step}`}>{STEPS[step].question}</h3>
 
           {step === 0 && (
-            <div className="contact-form-chips" role="group" aria-labelledby="contact-q-0">
-              {SERVICE_OPTIONS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={`contact-form-chip ${form.service === option ? "is-selected" : ""}`}
-                  onClick={() => chooseService(option)}
-                >
-                  {option}
-                </button>
-              ))}
-            </div>
+            <>
+              <div className="contact-form-chips" role="group" aria-labelledby="contact-q-0">
+                {SERVICE_OPTIONS.map((option) => {
+                  const selected = form.services.includes(option);
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      className={`contact-form-chip ${selected ? "is-selected" : ""}`}
+                      aria-pressed={selected}
+                      onClick={() => toggleService(option)}
+                    >
+                      {selected && (
+                        <svg className="contact-form-chip-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M20 6 9 17l-5-5" />
+                        </svg>
+                      )}
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
           )}
 
           {step === 1 && (
@@ -178,7 +215,7 @@ export default function ContactForm({ glass = false }) {
               ref={focusOnMount}
               className="contact-form-input"
               type="text"
-              placeholder="e.g. A booking app for my clinic"
+              placeholder={detailsPlaceholder}
               maxLength={DETAILS_MAX_LENGTH}
               aria-labelledby="contact-q-1"
               value={form.details}
@@ -225,16 +262,20 @@ export default function ContactForm({ glass = false }) {
 
           {error && <p className="contact-form-error" role="alert">{error}</p>}
 
-          {step > 0 && (
-            <div className="contact-form-actions">
+          <div className={`contact-form-actions ${step === 0 ? "contact-form-actions--end" : ""}`}>
+            {step > 0 && (
               <button type="button" className="contact-form-back" onClick={() => goTo(step - 1)}>
                 Back
               </button>
-              <button type="submit" className="contact-form-next" disabled={status === "sending"}>
-                {step === LAST_STEP ? (status === "sending" ? "Sending…" : "Get my quote") : "Next"}
-              </button>
-            </div>
-          )}
+            )}
+            <button
+              type="submit"
+              className="contact-form-next"
+              disabled={status === "sending" || (step === 0 && form.services.length === 0)}
+            >
+              {step === LAST_STEP ? (status === "sending" ? "Sending…" : "Get my quote") : "Next"}
+            </button>
+          </div>
         </motion.form>
       </AnimatePresence>
     </div>

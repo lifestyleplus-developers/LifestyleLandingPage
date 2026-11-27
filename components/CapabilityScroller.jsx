@@ -2,18 +2,20 @@
 
 import { useRef } from 'react';
 import { motion, useTransform } from 'framer-motion';
+import { Monitor, PanelsTopLeft, Rocket, Server, Smartphone, Sparkles, Workflow } from 'lucide-react';
 import { InfiniteSlider } from './InfiniteSlider';
 import { useScrollEntrance } from './useScrollEntrance';
 
 const CAPABILITIES = [
-  'AI Products',
-  'Backend Systems',
-  'Frontend',
-  'Mobile Apps',
-  'Landing Pages',
-  'MVP Launches',
-  'Automation',
+  { label: 'AI Products', Icon: Sparkles },
+  { label: 'Backend Systems', Icon: Server },
+  { label: 'Frontend', Icon: Monitor },
+  { label: 'Mobile Apps', Icon: Smartphone },
+  { label: 'Landing Pages', Icon: PanelsTopLeft },
+  { label: 'MVP Launches', Icon: Rocket },
+  { label: 'Automation', Icon: Workflow },
 ];
+const ICON_SIZE = 18;
 
 /** Repeat the list so the marquee never shows a gap on wide screens. */
 const MARQUEE_REPEATS = 4;
@@ -32,8 +34,7 @@ export default function CapabilityScroller() {
   const introScale = useTransform(progress, [0, 0.55], [0.96, 1]);
 
   const pillsOpacity = useTransform(progress, [0.3, 1], [0, 1]);
-  const pillsY = useTransform(progress, [0.3, 1], [90, 0]);
-  const pillsScale = useTransform(progress, [0.3, 1], [0.95, 1]);
+  const pillsY = useTransform(progress, [0.3, 1], [40, 0]);
 
   return (
     <section className="capability-section" aria-label="Capabilities" ref={sectionRef}>
@@ -44,13 +45,14 @@ export default function CapabilityScroller() {
 
       <motion.div
         className="capability-carousel"
-        style={{ opacity: pillsOpacity, y: pillsY, scale: pillsScale }}
+        style={{ opacity: pillsOpacity, y: pillsY }}
       >
-        <div className="carousel-track">
-          <InfiniteSlider gap={20} speed={80} speedOnHover={20}>
-            {MARQUEE_ITEMS.map((capability, idx) => (
-              <span key={`${capability}-${idx}`} className="carousel-pill">
-                {capability}
+        <div className="capability-band">
+          <InfiniteSlider gap={64} speed={60} speedOnHover={20}>
+            {MARQUEE_ITEMS.map(({ label, Icon }, idx) => (
+              <span key={`${label}-${idx}`} className="capability-item">
+                <Icon size={ICON_SIZE} strokeWidth={1.75} aria-hidden="true" />
+                <span className="capability-item-label">{label}</span>
               </span>
             ))}
           </InfiniteSlider>

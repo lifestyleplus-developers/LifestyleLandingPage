@@ -41,13 +41,13 @@ async function sendWhatsApp(text) {
   }
 }
 
-async function sendEmail(text, { service }) {
+async function sendEmail(text, { services }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error('RESEND_API_KEY is not set');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry: ${service}`, text }),
+    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry: ${services.join(', ')}`, text }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) {

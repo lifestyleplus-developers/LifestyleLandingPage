@@ -56,7 +56,7 @@ export default function MobileProjectCarousel({ projects }) {
               />
             </div>
             <h3 className="mt-5 text-2xl font-medium tracking-tight text-white">{project.name}</h3>
-            <p className="mt-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-white/55">
+            <p className="mt-2 text-[0.7rem] font-medium lowercase tracking-[0.14em] text-white/55">
               {project.tags.join(" · ")}
             </p>
             <p className="mt-4 text-[1.02rem] leading-relaxed text-white/60">{project.description}</p>
