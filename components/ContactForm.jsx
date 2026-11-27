@@ -166,6 +166,8 @@ export default function ContactForm({ glass = false }) {
   return (
     <div className={cardClass}>
       {gloss}
+      {/* Small cue that this is a form, and how long it takes. */}
+      <p className="contact-form-kicker">Request a quote · takes under a minute</p>
       {/* Progress dots; the label for screen readers replaces the old "Step X of 3" text. */}
       <span className="sr-only">Step {step + 1} of {STEPS.length}</span>
       <div className="contact-form-dots" aria-hidden="true">
@@ -291,6 +293,10 @@ export default function ContactForm({ glass = false }) {
           )}
 
           {error && <p className="contact-form-error" role="alert">{error}</p>}
+
+          {step === LAST_STEP && (
+            <p className="contact-form-privacy">We'll only use your number to send your quote.</p>
+          )}
 
           <div className={`contact-form-actions ${step === 0 ? "contact-form-actions--end" : ""}`}>
             {step > 0 && (

@@ -2523,6 +2523,23 @@ body.is-loading {
   color: rgba(0, 0, 0, 0.65);
 }
 
+/* Quiet "this is a form" cues: a kicker above the dots, a privacy line on the last step. */
+.contact-form-kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(0, 0, 0, 0.5);
+}
+.contact-form-privacy {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.contact-form-card--glass .contact-form-kicker,
+.contact-form-card--glass .contact-form-privacy {
+  color: rgba(0, 0, 0, 0.62);
+}
+
 .contact-form-dots {
   display: flex;
   justify-content: center;
