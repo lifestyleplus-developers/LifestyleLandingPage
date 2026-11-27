@@ -1792,15 +1792,21 @@ body.is-loading {
 /* MAC-STYLE NAVBAR */
 .site-header-bar.mac-style-nav {
   padding: 0;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  /* Transparent at the top of the page; white once scrolled (see .is-scrolled). */
+  background: transparent;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
   color: #000000;
   height: 48px;
   display: flex;
   align-items: center;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.site-header-bar.mac-style-nav.is-scrolled {
+  background: #fff;
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.04);
 }
 
 .mac-style-nav .site-header-nav {
@@ -1900,14 +1906,10 @@ body.is-loading {
   right: 0;
   transform: translateY(10px) scale(0.95);
   transform-origin: top right;
-  background: rgba(210, 210, 210, 0.85);
-  border: none;
-  border-radius: 4px;
   padding: 6px 14px;
   display: flex;
   align-items: center;
   gap: 12px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.25);
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1946,14 +1948,10 @@ body.is-loading {
   right: 0;
   transform: translateY(10px) scale(0.95);
   transform-origin: top right;
-  background: rgba(210, 210, 210, 0.85);
-  border: none;
-  border-radius: 4px;
   padding: 4px 12px 4px 4px;
   display: flex;
   align-items: center;
   gap: 10px;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 8px 24px rgba(0, 0, 0, 0.25);
   opacity: 0;
   visibility: hidden;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1989,7 +1987,7 @@ body.is-loading {
   font-family: 'Inter', -apple-system, sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #fff;
+  color: #000;
   white-space: nowrap;
 }
 
@@ -2003,7 +2001,7 @@ body.is-loading {
 
 .now-playing-wave .bar {
   width: 2.5px;
-  background: #fff;
+  background: #000;
   border-radius: 1px;
 }
 
@@ -2039,21 +2037,24 @@ body.is-loading {
 .now-playing-play svg {
   width: 10px;
   height: 10px;
-  fill: #fff;
+  fill: #000;
+}
+
+/* Glass surface for the desktop pop-ups (same tile as the mobile menu). */
+.mcc-glass.status-popup,
+.mcc-glass.now-playing-popup {
+  position: absolute;
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+}
+.status-popup .status-popup-text,
+.status-popup svg,
+.now-playing-popup > *:not(.mcc-gloss) {
+  position: relative;
+  z-index: 2;
 }
 
 /* Mobile Control Center */
-.glass {
-  border-radius: 28px;
-  background: linear-gradient(180deg,
-    rgba(14, 14, 22, 0.18), rgba(14, 14, 22, 0.32));
-  box-shadow:
-    0 24px 68px rgba(0, 0, 0, 0.55),
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -8px 20px rgba(255, 255, 255, 0.06);
-  color: #fff;
-}
-
 .nav-dropdown {
   position: fixed !important;
   inset: 0 !important;
@@ -2329,6 +2330,274 @@ body.is-loading {
   line-height: 1;
   letter-spacing: -0.48px;
   color: #000;
+}
+
+/* Contact enquiry form: one question at a time, Tally style. */
+.contact-form-card {
+  position: relative;
+  max-width: 460px;
+  min-height: 300px;
+  margin: 0 auto;
+  padding: 30px 28px 28px;
+  overflow: hidden;
+  text-align: center;
+  background: #fff;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 28px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 22px 50px -14px rgba(0, 0, 0, 0.18);
+}
+/* Glass variant (on the footer image): the same surface as the mobile menu tiles. */
+.contact-form-card--glass {
+  border: 1px solid #c9c9c9;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(231, 231, 231, 0.3) 42%, rgba(251, 251, 251, 0.3) 100%);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+.contact-form-card--glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 -14px 2px -12px rgba(255, 255, 255, 0.28),
+    inset 0 -9px 8px -6px rgba(0, 0, 0, 0.15);
+}
+.contact-form-card--glass .mcc-gloss {
+  width: min(220px, 100% - 48px);
+}
+.contact-form-card--glass .contact-form-step,
+.contact-form-card--glass .contact-form-back {
+  color: rgba(0, 0, 0, 0.55);
+}
+.contact-form-card--glass .contact-form-dots span {
+  background: rgba(0, 0, 0, 0.18);
+}
+.contact-form-card--glass .contact-form-dots span.is-on {
+  background: #000;
+}
+.contact-form-card--glass .contact-form-chip,
+.contact-form-card--glass .contact-form-input {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.55);
+}
+.contact-form-card--glass .contact-form-chip:hover,
+.contact-form-card--glass .contact-form-chip.is-selected,
+.contact-form-card--glass .contact-form-input:focus {
+  background: rgba(255, 255, 255, 0.85);
+}
+.contact-form-card--glass .contact-form-chip.is-selected,
+.contact-form-card--glass .contact-form-input:focus {
+  border-color: #000;
+}
+.contact-form-card--glass .contact-form-country-face {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.45);
+}
+.contact-form-card--glass .contact-form-country:focus-within .contact-form-country-face {
+  border-color: #000;
+}
+.contact-form-card--glass .contact-form-note {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+.contact-form-step {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(0, 0, 0, 0.35);
+}
+.contact-form-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 22px;
+}
+.contact-form-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  transition: background 0.3s ease;
+}
+.contact-form-dots span.is-on {
+  background: #000;
+}
+.contact-form-question {
+  margin: 0 0 22px;
+  font-size: clamp(1.55rem, 4.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #000;
+  text-wrap: balance;
+}
+.contact-form-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.contact-form-chip {
+  padding: 14px 20px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  background: #fafafa;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 12px -6px rgba(0, 0, 0, 0.16);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #000;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.contact-form-chip:hover {
+  transform: translateY(-1px);
+  border-color: rgba(0, 0, 0, 0.2);
+  background: #fff;
+}
+.contact-form-chip:active {
+  transform: scale(0.97);
+}
+.contact-form-chip.is-selected {
+  border-color: #000;
+  background: #fff;
+}
+.contact-form-input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  background: #fafafa;
+  font: inherit;
+  font-size: 17px;
+  color: #000;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.contact-form-input:focus {
+  outline: none;
+  border-color: #000;
+  background: #fff;
+}
+.contact-form-phone {
+  display: flex;
+  gap: 8px;
+}
+/* Country picker: a compact flag + code face over an invisible native <select>. */
+.contact-form-country {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+}
+.contact-form-country-face {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: #f0f0f0;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #000;
+}
+.contact-form-country-face svg {
+  opacity: 0.5;
+}
+.contact-form-country-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.contact-form-country:focus-within .contact-form-country-face {
+  border-color: #000;
+}
+.contact-form-error {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #c0392b;
+}
+.contact-form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+.contact-form-back {
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.contact-form-back:hover {
+  color: #000;
+}
+.contact-form-next {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.contact-form-next:active {
+  transform: scale(0.97);
+}
+.contact-form-next:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.contact-form-back:focus-visible,
+.contact-form-next:focus-visible,
+.contact-form-chip:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+.contact-form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.contact-form-done {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-top: 18px;
+}
+.contact-form-tick {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #000;
+  font-size: 22px;
+  color: #fff;
+}
+.contact-form-note {
+  margin: 0;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.55);
 }
 
 /* Retro Grid Background */

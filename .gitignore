@@ -8,3 +8,6 @@ pnpm-debug.log*
 .vercel
 /.agents
 .env*.local
+
+# Local secrets: never commit
+.env

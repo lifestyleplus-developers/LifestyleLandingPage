@@ -1,0 +1,242 @@
+"use client";
+
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  SERVICE_OPTIONS,
+  DETAILS_MAX_LENGTH,
+  DEFAULT_COUNTRY_CODE,
+  COUNTRY_CODES,
+  composePhone,
+  validateEnquiry,
+} from "../lib/enquiry";
+
+const STEPS = [
+  { key: "service", question: "What do you need done?" },
+  { key: "details", question: "Tell us a little about it" },
+  { key: "phone", question: "What's your number so we can send you a quote?" },
+];
+const LAST_STEP = STEPS.length - 1;
+const SLIDE_DISTANCE = 40;
+
+/** Country is stored by name (+1 is shared by the US and Canada). */
+const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === DEFAULT_COUNTRY_CODE);
+const EMPTY_FORM = { service: "", details: "", country: DEFAULT_COUNTRY.name, phone: "", company: "" };
+
+/** Focus an input as soon as its step has slid in (it mounts after the old step leaves). */
+const focusOnMount = (el) => el?.focus({ preventScroll: true });
+
+/**
+ * One-question-at-a-time enquiry form (Tally style). Choosing a service moves
+ * straight on; details and number use Next. The enquiry is sent to the site
+ * owner's WhatsApp and email by /api/enquiry. `glass` gives it the mobile
+ * menu's glass surface, for use over an image.
+ */
+export default function ContactForm({ glass = false }) {
+  const cardClass = `contact-form-card ${glass ? "contact-form-card--glass" : ""}`;
+  const gloss = glass ? <span className="mcc-gloss" aria-hidden="true" /> : null;
+  const [step, setStep] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent
+  const [error, setError] = useState("");
+  const reduceMotion = useReducedMotion();
+
+  const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const goTo = (next) => {
+    setError("");
+    setDirection(next > step ? 1 : -1);
+    setStep(next);
+  };
+
+  const chooseService = (service) => {
+    update("service", service);
+    setDirection(1);
+    setError("");
+    setStep(1);
+  };
+
+  const country = COUNTRY_CODES.find((c) => c.name === form.country) || DEFAULT_COUNTRY;
+  const fullPhone = composePhone(country.code, form.phone);
+  const typedOwnCode = form.phone.trim().startsWith("+");
+
+  const submit = async () => {
+    const enquiry = { service: form.service, details: form.details, phone: fullPhone, company: form.company };
+    const { error: invalid } = validateEnquiry(enquiry);
+    if (invalid) {
+      setError(invalid);
+      return;
+    }
+    setStatus("sending");
+    setError("");
+    try {
+      const res = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(enquiry),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok || !result.success) {
+        setStatus("idle");
+        setError(result.error || "Something went wrong. Please try again.");
+        return;
+      }
+      setStatus("sent");
+    } catch {
+      setStatus("idle");
+      setError("Couldn't connect. Check your internet and try again.");
+    }
+  };
+
+  const onNext = (event) => {
+    event.preventDefault();
+    if (step === 1) {
+      if (form.details.trim().length < 3) {
+        setError("Please tell us a little about it.");
+        return;
+      }
+      goTo(2);
+      return;
+    }
+    submit();
+  };
+
+  const offset = reduceMotion ? 0 : SLIDE_DISTANCE;
+  const slide = {
+    initial: (dir) => ({ opacity: 0, x: dir * offset }),
+    animate: { opacity: 1, x: 0 },
+    exit: (dir) => ({ opacity: 0, x: dir * -offset }),
+  };
+
+  if (status === "sent") {
+    return (
+      <div className={cardClass} role="status">
+        {gloss}
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="contact-form-done">
+          <span className="contact-form-tick" aria-hidden="true">✓</span>
+          <h3 className="contact-form-question">Thanks! We&apos;ll be in touch.</h3>
+          <p className="contact-form-note">We&apos;ll send your quote to <span className="whitespace-nowrap">{fullPhone}</span>.</p>
+        </motion.div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={cardClass}>
+      {gloss}
+      <p className="contact-form-step">Step {step + 1} of {STEPS.length}</p>
+      <div className="contact-form-dots" aria-hidden="true">
+        {STEPS.map((s, i) => (
+          <span key={s.key} className={i <= step ? "is-on" : ""} />
+        ))}
+      </div>
+
+      {/* Bots fill every field; people never see this one. */}
+      <input
+        className="contact-form-trap"
+        type="text"
+        name="company"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={form.company}
+        onChange={(e) => update("company", e.target.value)}
+      />
+
+      <AnimatePresence mode="wait" custom={direction} initial={false}>
+        <motion.form
+          key={step}
+          custom={direction}
+          variants={slide}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          transition={{ duration: 0.28, ease: [0.2, 0.9, 0.25, 1] }}
+          onSubmit={onNext}
+          noValidate
+        >
+          <h3 className="contact-form-question" id={`contact-q-${step}`}>{STEPS[step].question}</h3>
+
+          {step === 0 && (
+            <div className="contact-form-chips" role="group" aria-labelledby="contact-q-0">
+              {SERVICE_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={`contact-form-chip ${form.service === option ? "is-selected" : ""}`}
+                  onClick={() => chooseService(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {step === 1 && (
+            <input
+              ref={focusOnMount}
+              className="contact-form-input"
+              type="text"
+              placeholder="e.g. A booking app for my clinic"
+              maxLength={DETAILS_MAX_LENGTH}
+              aria-labelledby="contact-q-1"
+              value={form.details}
+              onChange={(e) => update("details", e.target.value)}
+            />
+          )}
+
+          {step === 2 && (
+            <div className="contact-form-phone">
+              {!typedOwnCode && (
+                <label className="contact-form-country">
+                  {/* Compact face (flag + code); the native picker opens on tap. */}
+                  <span className="contact-form-country-face" aria-hidden="true">
+                    {country.flag} {country.code}
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                  </span>
+                  <select
+                    className="contact-form-country-select"
+                    aria-label="Country code"
+                    value={country.name}
+                    onChange={(e) => update("country", e.target.value)}
+                  >
+                    {COUNTRY_CODES.map((c) => (
+                      <option key={c.name} value={c.name}>{c.flag} {c.name} ({c.code})</option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <input
+                ref={focusOnMount}
+                className="contact-form-input"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="Phone number"
+                aria-labelledby="contact-q-2"
+                aria-describedby="contact-phone-hint"
+                value={form.phone}
+                onChange={(e) => update("phone", e.target.value)}
+              />
+              <span id="contact-phone-hint" className="sr-only">Choose your country code, then type your number.</span>
+            </div>
+          )}
+
+          {error && <p className="contact-form-error" role="alert">{error}</p>}
+
+          {step > 0 && (
+            <div className="contact-form-actions">
+              <button type="button" className="contact-form-back" onClick={() => goTo(step - 1)}>
+                Back
+              </button>
+              <button type="submit" className="contact-form-next" disabled={status === "sending"}>
+                {step === LAST_STEP ? (status === "sending" ? "Sending…" : "Get my quote") : "Next"}
+              </button>
+            </div>
+          )}
+        </motion.form>
+      </AnimatePresence>
+    </div>
+  );
+}

@@ -1,14 +1,17 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Script from 'next/script';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ReactLenis } from 'lenis/react';
 import ControlCenterToggleIcon from './ControlCenterToggleIcon';
 import GlassTile from './GlassTile';
 import NowPlayingCard from './NowPlayingCard';
+
+/** Scroll distance (px) after which the header switches from transparent to white. */
+const HEADER_SOLID_AFTER_PX = 8;
 
 const GREETINGS = [
   'Hello',
@@ -48,23 +51,6 @@ const HeadphonesIcon = () => (
 const CheckIcon = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
 );
-
-function LiquidGlassSurface({ as: Component = 'div', className, scale, chroma, blur = 3, children, ...props }) {
-  const ref = useRef(null);
-  
-  useEffect(() => {
-    if (typeof window !== 'undefined' && window.liquidGlass && ref.current) {
-      const glass = window.liquidGlass(ref.current, { scale, chroma, blur });
-      return () => glass.destroy();
-    }
-  }, [scale, chroma, blur]);
-
-  return (
-    <Component ref={ref} className={`glass ${className || ''}`} {...props}>
-      {children}
-    </Component>
-  );
-}
 
 const LocationIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
@@ -106,10 +92,10 @@ function LiveClock() {
   return (
     <span className="mac-clock has-popup">
       {time}
-      <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
+      <GlassTile className="status-popup">
         <span className="status-popup-text">Bangalore, India</span>
         <CheckIcon />
-      </LiquidGlassSurface>
+      </GlassTile>
     </span>
   );
 }
@@ -147,7 +133,7 @@ function NowPlayingWidget() {
   return (
     <span className="mac-icon has-popup" onClick={togglePlay}>
       <HeadphonesIcon />
-      <LiquidGlassSurface className="now-playing-popup" scale={-60} blur={12} chroma={3}>
+      <GlassTile className="now-playing-popup">
         <div className="now-playing-cover">
           <Image src="/ninajirachi_cover.jpg" alt="Ice U Out by Ninajirachi" width={22} height={22} />
         </div>
@@ -162,27 +148,29 @@ function NowPlayingWidget() {
         </div>
         <button className="now-playing-play" onClick={togglePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
           {isPlaying ? (
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
               <rect x="6" y="4" width="4" height="16" />
               <rect x="14" y="4" width="4" height="16" />
             </svg>
           ) : (
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
               <path d="M6 4L20 12L6 20V4Z" />
             </svg>
           )}
         </button>
-      </LiquidGlassSurface>
+      </GlassTile>
     </span>
   );
 }
 
 export default function SiteFrame({ children }) {
   const pathname = usePathname();
-  const [loading, setLoading] = useState(true);
+  // The greeting loader is the home page's intro only; other pages open straight away.
+  const [loading, setLoading] = useState(() => pathname === '/');
   const [loaderPhase, setLoaderPhase] = useState('greetings');
   const [greetingIndex, setGreetingIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const loaderPathRef = useRef(null);
   const finishRef = useRef(() => {});
 
@@ -195,6 +183,21 @@ export default function SiteFrame({ children }) {
     const height = window.innerHeight;
     return `M0 0 L${width} 0 L${width} ${height} Q${width / 2} ${height + 300} 0 ${height} L0 0`;
   }, [loading]);
+
+  // A visit that lands on a section link (lifestyleplusai.com/#contact) skips the intro loader.
+  useEffect(() => {
+    if (!window.location.hash) return;
+    setLoading(false);
+    document.body.classList.remove('is-loading');
+  }, []);
+
+  // Header is see-through at the very top and turns white once the page scrolls.
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > HEADER_SOLID_AFTER_PX);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [pathname]);
 
   useEffect(() => {
     finishRef.current = () => {
@@ -411,16 +414,17 @@ export default function SiteFrame({ children }) {
         </div>
       ) : null}
 
-      <header className="site-header-bar mac-style-nav">
+      <header className={`site-header-bar mac-style-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <nav className="site-header-nav" aria-label="Primary">
           {/* Desktop Left */}
           <div className="site-header-nav-left nav-desktop-only">
-            <a href="#projects" className="nav-desktop">projects</a>
-            <a href="#contact" className="nav-desktop">contact</a>
+            <Link href="/#projects" className="nav-desktop">projects</Link>
+            <Link href="/about" className="nav-desktop">about</Link>
+            <Link href="/#contact" className="nav-desktop">contact</Link>
           </div>
 
           {/* Center Brand */}
-          <a href="#about" className="site-header-brand" aria-label="Lifestyle + AI">
+          <Link href="/" className="site-header-brand" aria-label="Lifestyle + AI">
             <Image
               src="/lifestyle-logo-black.svg"
               alt="Lifestyle + AI"
@@ -428,26 +432,26 @@ export default function SiteFrame({ children }) {
               height={42}
               className="site-header-brand-image"
             />
-          </a>
+          </Link>
 
           {/* Desktop Right / System Tray */}
           <div className="site-header-nav-right nav-desktop-only">
             <div className="mac-status-tray">
               <span className="mac-icon has-popup">
                 <WifiIcon />
-                <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
+                <GlassTile className="status-popup">
                   <WifiIcon />
                   <span className="status-popup-text">Lifestyle+AI</span>
                   <CheckIcon />
-                </LiquidGlassSurface>
+                </GlassTile>
               </span>
               <span className="mac-icon has-popup">
                 <BluetoothIcon />
-                <LiquidGlassSurface className="status-popup" scale={-60} blur={12} chroma={3}>
+                <GlassTile className="status-popup">
                   <BluetoothIcon />
                   <span className="status-popup-text">Mustafa&apos;s airpods</span>
                   <CheckIcon />
-                </LiquidGlassSurface>
+                </GlassTile>
               </span>
               <NowPlayingWidget />
               <LiveClock />
@@ -470,7 +474,6 @@ export default function SiteFrame({ children }) {
       </header>
 
       {/* Mobile dropdown navigation */}
-      <Script src="/liquid-glass.js" strategy="beforeInteractive" />
       {menuOpen && (
         <div 
           style={{ position: 'fixed', inset: 0, zIndex: 150 }} 
@@ -508,15 +511,18 @@ export default function SiteFrame({ children }) {
           </div>
 
           <nav className="mcc-nav mcc-stagger" aria-label="Menu">
-            <GlassTile as="a" href="#about" className="mcc-card" onClick={() => setMenuOpen(false)} aria-label="Lifestyle + AI home">
+            <GlassTile as={Link} href="/" className="mcc-card" onClick={() => setMenuOpen(false)} aria-label="Lifestyle + AI home">
               <span className="mcc-card-lbl">
                 <Image src="/lifestyle-logo-black.svg" alt="" width={120} height={34} style={{ objectFit: 'contain' }} />
               </span>
             </GlassTile>
-            <GlassTile as="a" href="#projects" className="mcc-card" onClick={() => setMenuOpen(false)}>
+            <GlassTile as={Link} href="/#projects" className="mcc-card" onClick={() => setMenuOpen(false)}>
               <span className="mcc-card-lbl">Projects</span>
             </GlassTile>
-            <GlassTile as="a" href="#contact" className="mcc-card" onClick={() => setMenuOpen(false)}>
+            <GlassTile as={Link} href="/about" className="mcc-card" onClick={() => setMenuOpen(false)}>
+              <span className="mcc-card-lbl">About</span>
+            </GlassTile>
+            <GlassTile as={Link} href="/#contact" className="mcc-card" onClick={() => setMenuOpen(false)}>
               <span className="mcc-card-lbl">Contact Us</span>
             </GlassTile>
           </nav>

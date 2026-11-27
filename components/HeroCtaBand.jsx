@@ -21,7 +21,7 @@ export default function HeroCtaBand() {
     }, 540);
 
     window.setTimeout(() => {
-      window.location.href = 'mailto:mohammedmustafaja@gmail.com';
+      window.location.href = 'mailto:mustafa@lifestyleplusai.com';
     }, 520);
   };
 
@@ -29,7 +29,7 @@ export default function HeroCtaBand() {
     <div className="hero-cta-band-wrap">
       {/* <a
         ref={linkRef}
-        href="mailto:mohammedmustafaja@gmail.com"
+        href="mailto:mustafa@lifestyleplusai.com"
         className="hero-cta-band"
         onClick={onClick}
       >

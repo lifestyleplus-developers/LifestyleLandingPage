@@ -21,7 +21,7 @@ export default function HomePage() {
               style={{ objectFit: 'cover' }}
             />
             <ClippedCircleButton
-              href="mailto:mohammedmustafajafer@gmail.com"
+              href="mailto:mustafa@lifestyleplusai.com"
               className="screen-join-btn"
             >
               start a convo
