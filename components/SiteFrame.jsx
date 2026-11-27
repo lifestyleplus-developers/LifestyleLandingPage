@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Script from 'next/script';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ReactLenis } from 'lenis/react';
+import ControlCenterToggleIcon from './ControlCenterToggleIcon';
 
 const GREETINGS = [
   'Hello',
@@ -65,18 +66,6 @@ function LiquidGlassSurface({ as: Component = 'div', className, scale, chroma, b
 
 const LocationIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-);
-
-const ControlCenterIcon = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <mask id="mcc-cutout">
-      <rect width="24" height="24" fill="white" />
-      <circle cx="18.5" cy="18.5" r="2.5" fill="black" />
-    </mask>
-    <rect x="2" y="3" width="20" height="7" rx="3.5" stroke="currentColor" strokeWidth="2" />
-    <circle cx="5.5" cy="6.5" r="2" fill="currentColor" />
-    <rect x="1" y="14" width="22" height="9" rx="4.5" fill="currentColor" mask="url(#mcc-cutout)" />
-  </svg>
 );
 
 const BatteryIcon = () => (
@@ -532,7 +521,7 @@ export default function SiteFrame({ children }) {
               aria-expanded={menuOpen}
               style={{ padding: 0, border: 'none', background: 'none', color: 'inherit', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
-              <ControlCenterIcon />
+              <ControlCenterToggleIcon open={menuOpen} />
             </button>
           </div>
         </nav>

@@ -190,6 +190,35 @@ body.is-loading {
   border-color: rgba(255, 255, 255, 0.4);
 }
 
+/* Control Center switches in the menu button: knobs spring across, tracks fill/empty. */
+.nav-mobile-toggle {
+  transition: transform 0.15s ease;
+}
+.nav-mobile-toggle:active {
+  transform: scale(0.88);
+}
+.cc-icon .cc-knob {
+  transform: translateX(0);
+  transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.cc-icon .cc-switch-on .cc-knob {
+  transform: translateX(var(--cc-knob-travel));
+}
+.cc-icon .cc-fill {
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+.cc-icon .cc-switch-on .cc-fill {
+  opacity: 1;
+}
+.cc-icon .cc-knob-solid {
+  opacity: 1;
+  transition: transform 0.42s cubic-bezier(0.34, 1.45, 0.5, 1), opacity 0.2s ease;
+}
+.cc-icon .cc-switch-on .cc-knob-solid {
+  opacity: 0;
+}
+
 .hamburger-line {
   display: block;
   width: 18px;
@@ -482,16 +511,26 @@ body.is-loading {
 }
 
 .story-media-aspect {
+  /* Source photo size and the centre of the Mac's screen within it, as fractions. */
+  --hero-img-ratio: 1.7768; /* 1672 / 941 */
+  --hero-screen-x: 0.4240;
+  --hero-screen-y: 0.4814;
+  /* Nudge the button below the screen's centre, as a fraction of the photo height. */
+  --hero-btn-offset-y: 0.018;
+  /* The photo is drawn with object-fit: cover, so its rendered size is the larger fit. */
+  --hero-img-w: max(100cqw, 100cqh * var(--hero-img-ratio));
+  --hero-img-h: max(100cqh, 100cqw / var(--hero-img-ratio));
   position: relative;
   width: 100%;
   height: 100%;
-  aspect-ratio: 1672 / 941;
+  container-type: size;
 }
 
 .screen-join-btn {
   position: absolute;
-  left: 42.37%;
-  top: 47.87%;
+  /* Follow the Mac's screen however the cover crop shifts the photo. */
+  left: calc(50% + (var(--hero-screen-x) - 0.5) * var(--hero-img-w));
+  top: calc(50% + (var(--hero-screen-y) + var(--hero-btn-offset-y) - 0.5) * var(--hero-img-h));
   transform: translate(-50%, -50%);
   z-index: 10;
   display: inline-flex;
@@ -851,32 +890,16 @@ body.is-loading {
   text-align: center;
 }
 
-.capability-scroll-section {
+.capability-section {
   position: relative;
-  width: min(100%, 100vw);
-  min-height: 360vh;
-  margin-top: 0;
-}
-
-.capability-scroll-sticky {
-  position: sticky;
-  top: 0;
-  min-height: 100svh;
-  overflow: hidden;
+  width: 100%;
   display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-
-.capability-scroll-backdrop {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  align-content: start;
+  /* Keep the column at the section's width; the marquee track is far wider. */
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: 2rem;
-  padding: 5rem clamp(1rem, 4vw, 3rem) 0;
-  z-index: 1;
+  gap: clamp(2rem, 4vw, 3rem);
+  padding: clamp(4.5rem, 8vw, 6.5rem) 0 clamp(2.5rem, 5vw, 4rem);
+  overflow: hidden;
 }
 
 .section-intro {
@@ -902,23 +925,9 @@ body.is-loading {
   max-width: 46ch;
 }
 
-.capability-scroll-stage {
-  position: relative;
-  z-index: 2;
+.capability-carousel {
   width: 100%;
-  min-height: 100svh;
-  pointer-events: none;
-}
-
-.capability-scroll-shell {
-  position: absolute;
-  left: 50%;
-  bottom: 39svh;
-  width: 100%;
-  transform: translate3d(-50%, 28svh, 0) scale(0.92);
-  opacity: 0;
   will-change: transform, opacity;
-  pointer-events: auto;
 }
 
 .carousel-track {
@@ -937,7 +946,7 @@ body.is-loading {
   flex-shrink: 0;
 }
 
-.capability-scroll-shell:hover .carousel-row {
+.capability-carousel:hover .carousel-row {
   animation-play-state: paused;
 }
 
@@ -1145,17 +1154,9 @@ body.is-loading {
     padding: 0.55rem 1rem;
   }
 
-  .capability-scroll-section {
-    min-height: 220svh;
-  }
-
-  .capability-scroll-backdrop {
-    gap: 1rem;
-    padding: 2.25rem 1rem 0;
-  }
-
-  .capability-scroll-shell {
-    bottom: 28svh;
+  .capability-section {
+    gap: 1.5rem;
+    padding: 3.5rem 0 2rem;
   }
 
   .member-section {
@@ -1715,7 +1716,7 @@ body.is-loading {
     display: none;
   }
 
-  .capability-scroll-shell:hover .carousel-row {
+  .capability-carousel:hover .carousel-row {
     animation-play-state: running;
   }
 
@@ -1750,7 +1751,14 @@ body.is-loading {
     transition: none;
   }
 
-  .capability-scroll-shell {
+  .nav-dropdown .glass {
+    transform: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .cc-icon .cc-knob,
+  .cc-icon .cc-knob-solid,
+  .nav-mobile-toggle {
     transition: none;
   }
 
@@ -2037,22 +2045,54 @@ body.is-loading {
 
 .nav-dropdown {
   position: fixed !important;
-  top: 0 !important;
-  bottom: auto;
-  left: 0 !important;
-  right: 0 !important;
-  background-color: rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  -webkit-mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 85%, transparent 100%);
+  inset: 0 !important;
+  /* Like iOS Control Center: the whole page behind is blurred and dimmed. */
+  background-color: rgba(8, 8, 10, 0.3);
+  backdrop-filter: blur(28px) saturate(1.6) brightness(0.82);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) brightness(0.82);
   opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  transform: translateY(-10px);
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0s linear 0.3s;
 }
 .nav-dropdown-open {
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
+  transition: opacity 0.3s ease, visibility 0s;
+}
+
+/* Control Center tiles: clear, lightly tinted glass with a bright rim, not dark plastic. */
+.nav-dropdown .glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+  /* Grow in from the toggle's corner when the menu opens. */
+  transform: scale(0.92);
+  transform-origin: top right;
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.25s ease;
+}
+/* Soft specular sheen across the top-left, like light catching curved glass. */
+.nav-dropdown .glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(120% 80% at 15% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
+}
+.nav-dropdown-open .glass {
+  transform: scale(1);
+  opacity: 1;
+}
+.nav-dropdown .glass:active {
+  transform: scale(0.97);
 }
 
 .mcc-container {
@@ -2067,16 +2107,16 @@ body.is-loading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #999;
+  color: rgba(255, 255, 255, 0.9);
   font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   padding: 0 4px;
 }
 .mcc-time {
-  font-weight: 500;
+  font-weight: 600;
 }
 .mcc-header svg {
-  color: #999;
+  color: rgba(255, 255, 255, 0.9);
 }
 .mcc-grid-top {
   display: grid;

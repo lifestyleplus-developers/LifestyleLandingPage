@@ -4,27 +4,9 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
+import MobileProjectCarousel from "./MobileProjectCarousel";
+import { projects } from "./projects-data";
 
-const projects = [
-  { 
-    id: 1, 
-    name: "Rent-O-Infra", 
-    description: "Discover the infrastructure you need, access it on demand, and use it exactly when it matters.", 
-    image: "/mac rento.png" 
-  },
-  { 
-    id: 2, 
-    name: "Cake Studio", 
-    description: "Describe your cake, see it come to life with AI, and order it exactly the way you imagined.", 
-    image: "/zamzam iphone.png" 
-  },
-  { 
-    id: 3, 
-    name: "Virtual Try On", 
-    description: "See outfits on yourself instantly, experiment freely, and choose what works with confidence.", 
-    image: "/vton macos.png" 
-  }
-];
 
 export default function ProjectScroller() {
   const [activeId, setActiveId] = useState(projects[0].id);
@@ -52,9 +34,11 @@ export default function ProjectScroller() {
       </section>
 
       <div className="mx-auto w-full max-w-6xl px-4 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+        <MobileProjectCarousel projects={projects} />
+
+        <div className="hidden md:grid md:grid-cols-2 gap-12 items-start">
           {/* Left / Top: Image display */}
-          <div className="relative aspect-[4/3] w-full overflow-hidden shadow-2xl bg-transparent">
+          <div className="relative aspect-[4/3] w-full overflow-hidden shadow-2xl bg-transparent md:sticky md:top-28 md:self-start">
             <AnimatePresence mode="wait">
               <motion.div
                 key={active.id}
@@ -77,7 +61,11 @@ export default function ProjectScroller() {
           {/* Right / Bottom: Accordion List */}
           <div className="flex flex-col">
             {projects.map((project) => (
-              <div key={project.id} className="border-b border-white/10 py-6">
+              <div
+                key={project.id}
+                className="border-b border-white/10 py-6"
+                onMouseEnter={() => setActiveId(project.id)}
+              >
                 <button
                   onClick={() => setActiveId(project.id)}
                   className="flex w-full items-center justify-between text-left text-3xl md:text-4xl font-medium tracking-tight transition-colors duration-300 group"
@@ -94,6 +82,12 @@ export default function ProjectScroller() {
                     <ChevronDown className="h-8 w-8 opacity-50 group-hover:opacity-100 transition-opacity" />
                   </motion.div>
                 </button>
+                <p
+                  className="mt-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] transition-colors duration-300"
+                  style={{ color: activeId === project.id ? "rgba(255, 255, 255, 0.55)" : "rgba(255, 255, 255, 0.3)" }}
+                >
+                  {project.tags.join(" · ")}
+                </p>
                 <AnimatePresence>
                   {activeId === project.id && (
                     <motion.div
@@ -111,6 +105,7 @@ export default function ProjectScroller() {
                 </AnimatePresence>
               </div>
             ))}
+            <p className="pt-6 text-lg italic text-white/40">and more.</p>
           </div>
         </div>
       </div>
