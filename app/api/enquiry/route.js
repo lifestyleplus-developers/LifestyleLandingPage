@@ -41,13 +41,13 @@ async function sendWhatsApp(text) {
   }
 }
 
-async function sendEmail(text, { services }) {
+async function sendEmail(text, { services, name }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error('RESEND_API_KEY is not set');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry: ${services.join(', ')}`, text }),
+    body: JSON.stringify({ from: EMAIL_FROM, to: [EMAIL_TO], subject: `New enquiry from ${name}: ${services.join(', ')}`, text }),
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   if (!res.ok) {
@@ -66,8 +66,8 @@ export async function POST(request) {
     return reply(400, false, 'Something went wrong. Please try again.');
   }
 
-  // Hidden field only bots fill in: pretend it worked and send nothing.
-  if (typeof body.company === 'string' && body.company.trim() !== '') return reply(200, true);
+  // Hidden field only bots fill in (named so browsers don't autofill it): pretend it worked, send nothing.
+  if (typeof body.website === 'string' && body.website.trim() !== '') return reply(200, true);
 
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   if (isRateLimited(ip)) return reply(429, false, 'Too many requests. Please try again in a few minutes.');

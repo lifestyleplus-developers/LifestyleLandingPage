@@ -80,5 +80,5 @@ export const CODE_LINES = [
 
 export const CTA = {
   title: 'Your idea could be the next build log.',
-  lead: 'Start yours in three quick questions.',
+  lead: 'Start yours in four quick questions.',
 };

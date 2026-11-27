@@ -6,6 +6,8 @@ import { useTypewriter } from "./useTypewriter";
 import {
   SERVICE_OPTIONS,
   DETAILS_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  NAME_MIN_LENGTH,
   DEFAULT_COUNTRY_CODE,
   COUNTRY_CODES,
   examplesFor,
@@ -16,6 +18,7 @@ import {
 const STEPS = [
   { key: "service", question: "What do you need done?" },
   { key: "details", question: "Tell us a little about it" },
+  { key: "name", question: "What's your name or company?" },
   { key: "phone", question: "What's your number so we can send you a quote?" },
 ];
 const LAST_STEP = STEPS.length - 1;
@@ -23,7 +26,8 @@ const SLIDE_DISTANCE = 40;
 
 /** Country is stored by name (+1 is shared by the US and Canada). */
 const DEFAULT_COUNTRY = COUNTRY_CODES.find((c) => c.code === DEFAULT_COUNTRY_CODE);
-const EMPTY_FORM = { services: [], details: "", country: DEFAULT_COUNTRY.name, phone: "", company: "" };
+/** `website` is the hidden bot trap (browsers don't autofill it, unlike "company"). */
+const EMPTY_FORM = { services: [], details: "", name: "", country: DEFAULT_COUNTRY.name, phone: "", website: "" };
 
 /** Focus an input as soon as its step has slid in (it mounts after the old step leaves). */
 const focusOnMount = (el) => el?.focus({ preventScroll: true });
@@ -56,7 +60,11 @@ export default function ContactForm({ glass = false }) {
   });
   const detailsPlaceholder = `e.g. ${reduceMotion ? examples[0] : typedExample}`;
 
-  const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  // Typing again clears any warning from the last attempt.
+  const update = (key, value) => {
+    setError("");
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
 
   const goTo = (next) => {
     setError("");
@@ -79,7 +87,7 @@ export default function ContactForm({ glass = false }) {
   const typedOwnCode = form.phone.trim().startsWith("+");
 
   const submit = async () => {
-    const enquiry = { services: form.services, details: form.details, phone: fullPhone, company: form.company };
+    const enquiry = { services: form.services, details: form.details, name: form.name, phone: fullPhone, website: form.website };
     const { error: invalid } = validateEnquiry(enquiry);
     if (invalid) {
       setError(invalid);
@@ -124,6 +132,14 @@ export default function ContactForm({ glass = false }) {
       goTo(2);
       return;
     }
+    if (step === 2) {
+      if (form.name.trim().length < NAME_MIN_LENGTH) {
+        setError("Please tell us your name or company.");
+        return;
+      }
+      goTo(3);
+      return;
+    }
     submit();
   };
 
@@ -162,12 +178,12 @@ export default function ContactForm({ glass = false }) {
       <input
         className="contact-form-trap"
         type="text"
-        name="company"
+        name="website"
         tabIndex={-1}
         autoComplete="off"
         aria-hidden="true"
-        value={form.company}
-        onChange={(e) => update("company", e.target.value)}
+        value={form.website}
+        onChange={(e) => update("website", e.target.value)}
       />
 
       <AnimatePresence mode="wait" custom={direction} initial={false}>
@@ -224,6 +240,20 @@ export default function ContactForm({ glass = false }) {
           )}
 
           {step === 2 && (
+            <input
+              ref={focusOnMount}
+              className="contact-form-input"
+              type="text"
+              autoComplete="name"
+              placeholder="e.g. priya, or acme clinic"
+              maxLength={NAME_MAX_LENGTH}
+              aria-labelledby="contact-q-2"
+              value={form.name}
+              onChange={(e) => update("name", e.target.value)}
+            />
+          )}
+
+          {step === 3 && (
             <div className="contact-form-phone">
               {!typedOwnCode && (
                 <label className="contact-form-country">
@@ -251,7 +281,7 @@ export default function ContactForm({ glass = false }) {
                 inputMode="tel"
                 autoComplete="tel"
                 placeholder="Phone number"
-                aria-labelledby="contact-q-2"
+                aria-labelledby="contact-q-3"
                 aria-describedby="contact-phone-hint"
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
