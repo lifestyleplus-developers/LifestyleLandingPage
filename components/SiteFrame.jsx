@@ -7,6 +7,7 @@ import Script from 'next/script';
 import { AnimatedBackground } from './AnimatedBackground';
 import { ReactLenis } from 'lenis/react';
 import ControlCenterToggleIcon from './ControlCenterToggleIcon';
+import GlassTile from './GlassTile';
 
 const GREETINGS = [
   'Hello',
@@ -214,7 +215,15 @@ function MobileMusicWidget() {
   };
 
   return (
-    <LiquidGlassSurface className="mcc-music-widget" onClick={togglePlay} scale={-140} chroma={8}>
+    <GlassTile
+      as="button"
+      type="button"
+      className="mcc-np"
+      onClick={togglePlay}
+      aria-pressed={isPlaying}
+      aria-label={isPlaying ? 'Pause iPod Touch by Ninajirachi' : 'Play iPod Touch by Ninajirachi'}
+    >
+      <div className="mcc-np-in">
       <div className="mcc-music-top">
         <Image src="/ninajirachi_cover.jpg" alt="Ice U Out" width={64} height={64} className="mcc-cover" />
         <VolumeIcon />
@@ -231,7 +240,8 @@ function MobileMusicWidget() {
           <span className="bar"></span>
         </div>
       </div>
-    </LiquidGlassSurface>
+      </div>
+    </GlassTile>
   );
 }
 
@@ -540,44 +550,41 @@ export default function SiteFrame({ children }) {
         onClick={() => setMenuOpen(false)}
       >
         <div className="mcc-container" onClick={(e) => e.stopPropagation()}>
-          <div className="mcc-header">
+          <div className="mcc-header mcc-stagger">
             <LiveClockMobile />
             <BatteryIcon />
           </div>
-          
-          <div className="mcc-grid-top">
+
+          <div className="mcc-grid-top mcc-stagger">
             <div className="mcc-col-left">
-              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
-                <WifiIcon /> <span>Lifestyle+ai</span>
-              </LiquidGlassSurface>
-              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
-                <HeadphonesIcon /> <span>Mustafa&apos;s airpods</span>
-              </LiquidGlassSurface>
-              <LiquidGlassSurface className="mcc-pill" scale={-112} blur={3} chroma={6}>
-                <LocationIcon /> <span>Bangalore, India</span>
-              </LiquidGlassSurface>
+              <GlassTile className="mcc-pill">
+                <span className="mcc-pill-in dim"><WifiIcon /><span className="mcc-lbl">Lifestyle+ai</span></span>
+              </GlassTile>
+              <GlassTile className="mcc-pill">
+                <span className="mcc-pill-in dim"><HeadphonesIcon /><span className="mcc-lbl">Mustafa&apos;s airpods</span></span>
+              </GlassTile>
+              <GlassTile className="mcc-pill">
+                <span className="mcc-pill-in"><LocationIcon /><span className="mcc-lbl">Bangalore, India</span></span>
+              </GlassTile>
             </div>
             <div className="mcc-col-right">
               <MobileMusicWidget />
             </div>
           </div>
 
-          <div className="mcc-grid-middle">
-            <LiquidGlassSurface as="a" href="#about" className="mcc-btn" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>
-              <Image
-                src="/Lifestyle logo light version (Email Header).png"
-                alt="Lifestyle + AI"
-                width={135}
-                height={38}
-                style={{ objectFit: 'contain' }}
-              />
-            </LiquidGlassSurface>
-            <LiquidGlassSurface as="a" href="#projects" className="mcc-btn" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>Projects</LiquidGlassSurface>
-          </div>
-          
-          <div className="mcc-grid-bottom">
-            <LiquidGlassSurface as="a" href="#contact" className="mcc-btn mcc-btn-full" onClick={() => setMenuOpen(false)} scale={-112} blur={3} chroma={6}>Contact Us</LiquidGlassSurface>
-          </div>
+          <nav className="mcc-nav mcc-stagger" aria-label="Menu">
+            <GlassTile as="a" href="#about" className="mcc-card" onClick={() => setMenuOpen(false)} aria-label="Lifestyle + AI home">
+              <span className="mcc-card-lbl">
+                <Image src="/lifestyle-logo-black.svg" alt="" width={120} height={34} style={{ objectFit: 'contain' }} />
+              </span>
+            </GlassTile>
+            <GlassTile as="a" href="#projects" className="mcc-card" onClick={() => setMenuOpen(false)}>
+              <span className="mcc-card-lbl">Projects</span>
+            </GlassTile>
+            <GlassTile as="a" href="#contact" className="mcc-card" onClick={() => setMenuOpen(false)}>
+              <span className="mcc-card-lbl">Contact Us</span>
+            </GlassTile>
+          </nav>
         </div>
       </div>
 
