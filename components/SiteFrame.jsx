@@ -8,6 +8,7 @@ import { AnimatedBackground } from './AnimatedBackground';
 import { ReactLenis } from 'lenis/react';
 import ControlCenterToggleIcon from './ControlCenterToggleIcon';
 import GlassTile from './GlassTile';
+import NowPlayingCard from './NowPlayingCard';
 
 const GREETINGS = [
   'Hello',
@@ -74,14 +75,6 @@ const BatteryIcon = () => (
     <rect x="2" y="7" width="17" height="10" rx="3" />
     <path d="M22 10V14" strokeLinecap="round" />
     <path d="M12.5 9L9.5 13.5H12.5L11.5 16L14.5 11.5H11.5L12.5 9Z" fill="currentColor" stroke="none" />
-  </svg>
-);
-
-const VolumeIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M11 5L6 9H2V15H6L11 19V5Z" />
-    <path d="M15.54 8.46A5 5 0 0 1 15.54 15.54" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
-    <path d="M19.07 4.93A10 10 0 0 1 19.07 19.07" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none"/>
   </svg>
 );
 
@@ -181,67 +174,6 @@ function NowPlayingWidget() {
         </button>
       </LiquidGlassSurface>
     </span>
-  );
-}
-
-function MobileMusicWidget() {
-  const audioRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-
-  useEffect(() => {
-    if (!audioRef.current) {
-      const audio = new Audio('/iPod Touch Ninajirachi.mp3');
-      audio.loop = true;
-      audio.addEventListener('timeupdate', () => {
-        if (audio.currentTime >= 197) {
-          audio.currentTime = 0;
-          audio.play();
-        }
-      });
-      audioRef.current = audio;
-    }
-  }, []);
-
-  const togglePlay = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  return (
-    <GlassTile
-      as="button"
-      type="button"
-      className="mcc-np"
-      onClick={togglePlay}
-      aria-pressed={isPlaying}
-      aria-label={isPlaying ? 'Pause iPod Touch by Ninajirachi' : 'Play iPod Touch by Ninajirachi'}
-    >
-      <div className="mcc-np-in">
-      <div className="mcc-music-top">
-        <Image src="/ninajirachi_cover.jpg" alt="Ice U Out" width={64} height={64} className="mcc-cover" />
-        <VolumeIcon />
-      </div>
-      <div className="mcc-music-bottom">
-        <div className="mcc-music-text">
-          <div className="mcc-music-title">iPod Touch</div>
-          <div className="mcc-music-artist">Ninajirachi</div>
-        </div>
-        <div className={`now-playing-wave ${isPlaying ? 'animated' : ''}`}>
-          <span className="bar"></span>
-          <span className="bar"></span>
-          <span className="bar"></span>
-          <span className="bar"></span>
-        </div>
-      </div>
-      </div>
-    </GlassTile>
   );
 }
 
@@ -547,9 +479,12 @@ export default function SiteFrame({ children }) {
       )}
       <div
         className={`nav-dropdown ${menuOpen ? 'nav-dropdown-open' : ''}`}
-        onClick={() => setMenuOpen(false)}
+        onClick={(e) => {
+          // Tapping anywhere except a card (gaps, below the cards) closes the menu.
+          if (!e.target.closest('.mcc-glass')) setMenuOpen(false);
+        }}
       >
-        <div className="mcc-container" onClick={(e) => e.stopPropagation()}>
+        <div className="mcc-container">
           <div className="mcc-header mcc-stagger">
             <LiveClockMobile />
             <BatteryIcon />
@@ -568,7 +503,7 @@ export default function SiteFrame({ children }) {
               </GlassTile>
             </div>
             <div className="mcc-col-right">
-              <MobileMusicWidget />
+              <NowPlayingCard />
             </div>
           </div>
 

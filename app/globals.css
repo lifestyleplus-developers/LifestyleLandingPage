@@ -1751,9 +1751,20 @@ body.is-loading {
     transition: none;
   }
 
-  .mcc-stagger {
+  .mcc-stagger,
+  .nav-dropdown-open .mcc-stagger {
     transform: none;
     transition: opacity 0.2s ease;
+  }
+
+  .nav-dropdown,
+  .nav-dropdown-open {
+    transform: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .nav-dropdown-open {
+    transition: opacity 0.2s ease, visibility 0s;
   }
 
   .cc-icon .cc-knob,
@@ -2046,18 +2057,23 @@ body.is-loading {
 .nav-dropdown {
   position: fixed !important;
   inset: 0 !important;
-  /* Light Control Center panel with a faint dot grid. */
-  background-color: #f5f5f5;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.13) 1px, transparent 1.3px);
-  background-size: 34.238px 34px;
+  /* No overlay: the page shows straight through, only blurred behind the tiles. */
+  background-color: transparent;
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  /* Background simply fades in and out; the tile rows animate on their own. */
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+  transition:
+    opacity 0.3s ease 0.15s,
+    visibility 0s linear 0.45s;
 }
 .nav-dropdown-open {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.24s ease, visibility 0s;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s;
 }
 
 .mcc-container {
@@ -2070,11 +2086,17 @@ body.is-loading {
   padding: calc(0.8rem + 40px + 26px) 20px 28px;
 }
 
-/* Rows slide up one after another as the menu opens. */
+/* Rows drop in from above one after another on open, and lift away in reverse on close. */
 .mcc-stagger {
   opacity: 0;
-  transform: translateY(10px);
-  transition: opacity 0.34s ease, transform 0.42s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transform: translateY(-14px);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mcc-nav { transition-delay: 0ms; }
+.mcc-grid-top { transition-delay: 60ms; }
+.mcc-header { transition-delay: 120ms; }
+.nav-dropdown-open .mcc-stagger {
+  transition: opacity 0.34s ease, transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .nav-dropdown-open .mcc-stagger { opacity: 1; transform: translateY(0); }
 .nav-dropdown-open .mcc-header { transition-delay: 40ms; }
@@ -2191,18 +2213,15 @@ body.is-loading {
   text-overflow: ellipsis;
 }
 
-/* Now playing tile. */
-.mcc-np {
-  min-width: 0;
+/* Now Playing card: iOS Control Center layout on the shared glass tile. */
+.np-card {
   width: 100%;
   height: 100%;
-  padding: 16px;
+  min-width: 0;
+  padding: 15px;
   border-radius: 32px;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
 }
-.mcc-np-in {
+.np-in {
   position: relative;
   z-index: 2;
   display: flex;
@@ -2210,54 +2229,78 @@ body.is-loading {
   justify-content: space-between;
   height: 100%;
 }
-.mcc-music-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-.mcc-cover {
-  width: 80px;
-  height: 80px;
-  border-radius: 16px;
+.np-art {
+  width: 38%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
   object-fit: cover;
-  flex-shrink: 0;
 }
-.mcc-music-top svg {
-  width: 20px;
-  height: 20px;
-  color: #000;
-}
-.mcc-music-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-}
-.mcc-music-text {
+.np-meta {
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  margin-top: 8px;
 }
-.mcc-music-title {
+/* Same type as the other tiles: title like the card labels, artist as sub-text. */
+.np-title,
+.np-artist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.np-title {
   font-size: 16px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.15;
   letter-spacing: -0.48px;
   color: #000;
 }
-.mcc-music-artist {
+.np-artist {
   font-size: 13px;
-  line-height: 1;
+  font-weight: 400;
+  line-height: 1.15;
   letter-spacing: -0.39px;
   color: rgba(0, 0, 0, 0.4);
 }
-.mcc-music-bottom .now-playing-wave {
-  opacity: 0.5;
+.np-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+  margin-top: 6px;
 }
-.mcc-music-bottom .now-playing-wave .bar {
-  background: #000;
+.np-btn {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #000;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.np-btn:focus {
+  outline: none;
+}
+.np-btn:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.35);
+  outline-offset: 3px;
+}
+.np-btn:active {
+  transform: scale(0.88);
+  opacity: 0.7;
+}
+.np-btn-skip svg {
+  width: 24px;
+  height: 24px;
+}
+.np-btn-play svg {
+  width: 26px;
+  height: 26px;
 }
 
 /* Navigation cards. */
