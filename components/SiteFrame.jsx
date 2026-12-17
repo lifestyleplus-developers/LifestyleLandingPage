@@ -9,6 +9,7 @@ import { ReactLenis } from 'lenis/react';
 import ControlCenterToggleIcon from './ControlCenterToggleIcon';
 import GlassTile from './GlassTile';
 import NowPlayingCard from './NowPlayingCard';
+import { INTRO_DONE_EVENT } from './HeroNotifications';
 
 /** Scroll distance (px) after which the header switches from transparent to white. */
 const HEADER_SOLID_AFTER_PX = 8;
@@ -204,6 +205,8 @@ export default function SiteFrame({ children }) {
       setLoading(false);
       window.setTimeout(() => {
         document.body.classList.remove('is-loading');
+        // Tells the hero the loader is gone so its notifications can play.
+        window.dispatchEvent(new Event(INTRO_DONE_EVENT));
       }, EXIT_MS);
     };
   }, []);

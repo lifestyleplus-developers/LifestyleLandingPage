@@ -1,0 +1,78 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import NotificationStack, { INTRO_NOTIFICATIONS } from './NotificationStack';
+
+/** Fired by the site loader once it has left the screen. */
+export const INTRO_DONE_EVENT = 'lifestyle:intro-done';
+
+/** Pause after the loader leaves, then the gap between each message. */
+const FIRST_DELAY_MS = 800;
+const STEP_MS = 1800;
+const LAST_INDEX = INTRO_NOTIFICATIONS.length - 1;
+
+/**
+ * Plays the service notifications inside the hero once the loader has gone.
+ * The stack then stays put; tapping it fans every notification out like a
+ * phone's lock screen, and tapping anywhere outside the cards (or Escape)
+ * folds it back. Renders nothing when there was no loader (deep links).
+ */
+export default function HeroNotifications() {
+  const [started, setStarted] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let timer;
+    const start = () => {
+      timer = window.setTimeout(() => setStarted(true), FIRST_DELAY_MS);
+    };
+    window.addEventListener(INTRO_DONE_EVENT, start, { once: true });
+    return () => {
+      window.removeEventListener(INTRO_DONE_EVENT, start);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!started || index >= LAST_INDEX) return undefined;
+    const timer = window.setTimeout(() => setIndex((current) => current + 1), STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [started, index]);
+
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const collapse = () => setExpanded(false);
+    const onKey = (event) => event.key === 'Escape' && collapse();
+    const onPointer = (event) => !event.target.closest('.notif-card') && collapse();
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('pointerdown', onPointer);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('pointerdown', onPointer);
+    };
+  }, [expanded]);
+
+  if (!started) return null;
+
+  return (
+    <div className={`hero-notifs ${expanded ? 'hero-notifs-open' : ''}`}>
+      <div
+        className="hero-notifs-hit"
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={expanded ? 'Notifications' : 'Show all notifications'}
+        onClick={(event) => !expanded && event.target.closest('.notif-card') && setExpanded(true)}
+        onKeyDown={(event) => {
+          if (!expanded && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            setExpanded(true);
+          }
+        }}
+      >
+        <NotificationStack index={index} expanded={expanded} />
+      </div>
+    </div>
+  );
+}

@@ -6,6 +6,7 @@ import ProjectScroller from '../components/ProjectScroller';
 import { TypingAnimation } from '../components/TypingAnimation';
 import ContactSection from '../components/ContactSection';
 import ClippedCircleButton from '../components/ClippedCircleButton';
+import HeroNotifications from '../components/HeroNotifications';
 
 export default function HomePage() {
   return (
@@ -29,6 +30,8 @@ export default function HomePage() {
             </ClippedCircleButton>
           </div>
         </div>
+
+        <HeroNotifications />
 
         <div className="hero-content">
 
