@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Globe, MessageCircle, Rocket, Smartphone, Sparkles, Workflow, X } from "lucide-react";
+import { ArrowRight, Check, Globe, MessageCircle, Rocket, Smartphone, Sparkles, Workflow } from "lucide-react";
 import { useTypewriter } from "./useTypewriter";
 import {
   SERVICE_OPTIONS,
@@ -72,7 +72,7 @@ export default function ContactForm({ glass = false }) {
     pauseDuration: 1600,
     active: step === 1 && !form.details && !reduceMotion,
   });
-  const detailsPlaceholder = `e.g. ${reduceMotion ? examples[0] : typedExample}`;
+  const detailsPlaceholder = reduceMotion ? examples[0] : typedExample;
 
   // Typing again clears any warning from the last attempt.
   const update = (key, value) => {
@@ -93,9 +93,20 @@ export default function ContactForm({ glass = false }) {
       return {
         ...prev,
         services: removing ? prev.services.filter((s) => s !== service) : [...prev.services, service],
-        // Un-picking "something else" also clears what was typed into it.
-        other: removing && service === OTHER_SERVICE ? "" : prev.other,
       };
+    });
+  };
+
+  // Typing into "Something else" picks it; emptying the box un-picks it.
+  const setOtherText = (value) => {
+    setError("");
+    setForm((prev) => {
+      const picked = prev.services.includes(OTHER_SERVICE);
+      const wanted = value.trim().length > 0;
+      let services = prev.services;
+      if (wanted && !picked) services = [...prev.services, OTHER_SERVICE];
+      if (!wanted && picked) services = prev.services.filter((s) => s !== OTHER_SERVICE);
+      return { ...prev, other: value, services };
     });
   };
 
@@ -229,32 +240,21 @@ export default function ContactForm({ glass = false }) {
                 {SERVICE_OPTIONS.map((option) => {
                   const selected = form.services.includes(option);
                   const Icon = SERVICE_ICONS[option];
-                  // "Something else", once picked, becomes a text box inside its own tile (same size, no reflow).
-                  if (option === OTHER_SERVICE && selected) {
+                  // "Something else" is always a typing row: typing picks it, clearing the text un-picks it.
+                  if (option === OTHER_SERVICE) {
                     return (
-                      <div key={option} className="contact-form-chip is-selected contact-form-chip--other">
+                      <label key={option} className={`contact-form-chip contact-form-chip--other ${selected ? "is-selected" : ""}`}>
+                        {Icon && <Icon className="contact-form-chip-icon" size={18} strokeWidth={1.75} aria-hidden="true" />}
                         <input
-                          ref={focusOnMount}
                           className="contact-form-other-input"
                           type="text"
-                          placeholder="Type it here"
+                          placeholder="something else? type it here"
                           aria-label="Something else: what do you need?"
                           maxLength={OTHER_MAX_LENGTH}
                           value={form.other}
-                          onChange={(e) => update("other", e.target.value)}
+                          onChange={(e) => setOtherText(e.target.value)}
                         />
-                        <button
-                          type="button"
-                          className="contact-form-other-clear"
-                          aria-label="Remove something else"
-                          onClick={() => toggleService(option)}
-                        >
-                          <X size={12} strokeWidth={2.5} aria-hidden="true" />
-                        </button>
-                        <span className="contact-form-chip-check" aria-hidden="true">
-                          <Check size={11} strokeWidth={3.5} />
-                        </span>
-                      </div>
+                      </label>
                     );
                   }
                   return (
@@ -267,7 +267,7 @@ export default function ContactForm({ glass = false }) {
                     >
                       {Icon && <Icon className="contact-form-chip-icon" size={18} strokeWidth={1.75} aria-hidden="true" />}
                       <span className="contact-form-chip-label">{option}</span>
-                      {/* Corner badge: shown when selected, never changes the tile's size. */}
+                      {/* Round tick on the right: filled when selected, never changes the row's size. */}
                       <span className="contact-form-chip-check" aria-hidden="true">
                         <Check size={11} strokeWidth={3.5} />
                       </span>
@@ -297,7 +297,7 @@ export default function ContactForm({ glass = false }) {
               className="contact-form-input"
               type="text"
               autoComplete="name"
-              placeholder="e.g. priya, or acme clinic"
+              placeholder="priya, or acme clinic"
               maxLength={NAME_MAX_LENGTH}
               aria-labelledby="contact-q-2"
               value={form.name}
@@ -348,7 +348,7 @@ export default function ContactForm({ glass = false }) {
             <p className="contact-form-privacy">We'll only use your number to send your quote.</p>
           )}
 
-          <div className={`contact-form-actions ${step === 0 ? "contact-form-actions--end" : ""}`}>
+          <div className="contact-form-actions">
             {step > 0 && (
               <button type="button" className="contact-form-back" onClick={() => goTo(step - 1)}>
                 Back
@@ -359,7 +359,10 @@ export default function ContactForm({ glass = false }) {
               className="contact-form-next"
               disabled={status === "sending" || (step === 0 && form.services.length === 0)}
             >
-              {step === LAST_STEP ? (status === "sending" ? "Sending…" : "Get my quote") : "Next"}
+              <span>{step === LAST_STEP ? (status === "sending" ? "Sending…" : "Get my quote") : "Next"}</span>
+              <span className="contact-form-next-arrow" aria-hidden="true">
+                <ArrowRight size={18} strokeWidth={2.25} />
+              </span>
             </button>
           </div>
         </motion.form>

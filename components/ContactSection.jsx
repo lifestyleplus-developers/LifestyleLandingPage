@@ -54,7 +54,7 @@ export default function ContactSection() {
       {/* Image Section */}
       <motion.div
         ref={imageRef}
-        className="w-full relative m-0 p-0 overflow-hidden flex flex-col justify-center min-h-[560px] md:aspect-[1670/653]"
+        className="w-full relative m-0 p-0 overflow-hidden flex flex-col justify-center min-h-[780px] md:aspect-[1670/653]"
         style={{
           "--text": "#ffffff",
           "--muted": "rgba(255,255,255,0.7)",

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLenis } from 'lenis/react';
 import NotificationStack, { INTRO_NOTIFICATIONS } from './NotificationStack';
 
 /** Fired by the site loader once it has left the screen. */
@@ -10,6 +11,8 @@ export const INTRO_DONE_EVENT = 'lifestyle:intro-done';
 const FIRST_DELAY_MS = 800;
 const STEP_MS = 1800;
 const LAST_INDEX = INTRO_NOTIFICATIONS.length - 1;
+const PROJECTS_SELECTOR = '#projects';
+const SCROLL_SECONDS = 1.4;
 
 const preloaded = [];
 
@@ -27,13 +30,15 @@ function preloadAvatars() {
 /**
  * Plays the service notifications inside the hero once the loader has gone.
  * The stack then stays put; tapping it fans every notification out like a
- * phone's lock screen, and tapping anywhere outside the cards (or Escape)
- * folds it back. Renders nothing when there was no loader (deep links).
+ * phone's lock screen, tapping a card in the fanned-out list scrolls down to
+ * the projects, and tapping anywhere outside the cards (or Escape) folds it
+ * back. Renders nothing when there was no loader (deep links).
  */
 export default function HeroNotifications() {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const lenis = useLenis();
 
   // Mounts with the page, so this runs while the greeting loader is still showing.
   useEffect(preloadAvatars, []);
@@ -69,6 +74,19 @@ export default function HeroNotifications() {
     };
   }, [expanded]);
 
+  // First tap fans the stack out; tapping a card in the list opens the projects.
+  const activate = () => {
+    if (!expanded) {
+      setExpanded(true);
+      return;
+    }
+    setExpanded(false);
+    const target = document.querySelector(PROJECTS_SELECTOR);
+    if (!target) return;
+    if (lenis) lenis.scrollTo(target, { duration: SCROLL_SECONDS });
+    else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   if (!started) return null;
 
   return (
@@ -78,12 +96,12 @@ export default function HeroNotifications() {
         role="button"
         tabIndex={0}
         aria-expanded={expanded}
-        aria-label={expanded ? 'Notifications' : 'Show all notifications'}
-        onClick={(event) => !expanded && event.target.closest('.notif-card') && setExpanded(true)}
+        aria-label={expanded ? 'See our projects' : 'Show all notifications'}
+        onClick={(event) => event.target.closest('.notif-card') && activate()}
         onKeyDown={(event) => {
-          if (!expanded && (event.key === 'Enter' || event.key === ' ')) {
+          if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            setExpanded(true);
+            activate();
           }
         }}
       >

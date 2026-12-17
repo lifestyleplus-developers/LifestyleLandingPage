@@ -3,6 +3,7 @@ import CapabilityScroller from '../components/CapabilityScroller';
 import AboutBrief from '../components/AboutBrief';
 import HeroCtaBand from '../components/HeroCtaBand';
 import ProjectScroller from '../components/ProjectScroller';
+import TrustedBy from '../components/TrustedBy';
 import { TypingAnimation } from '../components/TypingAnimation';
 import ContactSection from '../components/ContactSection';
 import ClippedCircleButton from '../components/ClippedCircleButton';
@@ -49,6 +50,8 @@ export default function HomePage() {
           <HeroCtaBand />
         </div>
       </section>
+
+      <TrustedBy />
 
       <ProjectScroller />
 
