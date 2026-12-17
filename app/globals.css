@@ -571,6 +571,41 @@ body.is-loading {
   white-space: nowrap;
 }
 
+/* End of the projects: same button as the hero, sitting under the work. */
+.projects-end {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin-top: 72px;
+  text-align: center;
+}
+.projects-end-line {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  letter-spacing: -0.03em;
+  color: rgba(255, 255, 255, 0.7);
+}
+.projects-end-btn {
+  min-height: 48px;
+  padding: 0 28px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 4px;
+  background: #000;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.projects-end-btn:hover {
+  border-color: #fff;
+}
+.projects-end-btn:active {
+  transform: scale(0.98);
+}
 .screen-join-btn:hover {
   background-color: #ffffff;
   color: #000000;
@@ -2108,6 +2143,20 @@ body.is-loading {
 .hero-notifs-open .hero-notifs-hit {
   cursor: default;
 }
+/* A single small hop that says "tap me", then never again. */
+.hero-notifs-nudge {
+  animation: notif-nudge 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1;
+}
+@keyframes notif-nudge {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-9px); }
+  55% { transform: translateY(0); }
+  75% { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-notifs-nudge { animation: none; }
+}
 .notif-stack {
   position: relative;
   height: var(--notif-h);
@@ -2929,9 +2978,358 @@ body.is-loading {
   border-color: #000;
 }
 .contact-form-error {
-  margin: 12px 0 0;
+  min-height: 1.4em; /* reserved so showing or clearing a message never moves the button */
+  margin: 10px 0 0;
   font-size: 14px;
+  line-height: 1.4;
   color: #c0392b;
+}
+.contact-form-input[aria-invalid="true"] {
+  border-color: #c0392b;
+}
+.contact-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+.contact-form-back {
+  padding: 10px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+.contact-form-back:hover {
+  color: #000;
+}
+/* Submit: a full-width black pill, label on the left, white arrow badge on the right. */
+.contact-form-next {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 54px;
+  padding: 0 8px 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+.contact-form-next-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  color: #000;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.contact-form-next:hover:not(:disabled) .contact-form-next-arrow {
+  transform: translateX(2px);
+}
+.contact-form-next:active:not(:disabled) {
+  transform: scale(0.985);
+}
+/* Switched off (nothing picked yet): a light, clearly inactive pill, not a muddy half-black. */
+.contact-form-next:disabled {
+  background: rgba(255, 255, 255, 0.7);
+  color: rgba(0, 0, 0, 0.4);
+  cursor: default;
+}
+.contact-form-next:disabled .contact-form-next-arrow {
+  background: rgba(0, 0, 0, 0.08);
+  color: rgba(0, 0, 0, 0.35);
+}
+.contact-form-back:focus-visible,
+.contact-form-next:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px;
+}
+.contact-form-chip:focus {
+  outline: none;
+}
+.contact-form-chip:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.35);
+  outline-offset: 2px;
+}
+.contact-form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.contact-form-done {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-top: 18px;
+}
+.contact-form-tick {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+}
+.contact-form-tick svg {
+  width: 28px;
+  height: 28px;
+}
+/* The check draws itself in after the circle pops. */
+.contact-form-tick path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: contact-tick-draw 0.28s cubic-bezier(0.16, 1, 0.3, 1) 0.22s forwards;
+}
+@keyframes contact-tick-draw {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-form-tick path { animation: none; stroke-dashoffset: 0; }
+}
+.contact-form-summary {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.contact-form-summary dt {
+  margin-top: 6px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.contact-form-summary dt:first-child {
+  margin-top: 0;
+}
+.contact-form-summary dd {
+  margin: 0;
+  color: #000;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.contact-form-note {
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* Quiet "this is a form" cues: a kicker above the dots, a privacy line on the last step. */
+.contact-form-kicker {
+  margin: 0 0 12px;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: rgba(0, 0, 0, 0.5);
+}
+.contact-form-privacy {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.5);
+}
+.contact-form-card--glass .contact-form-kicker,
+.contact-form-card--glass .contact-form-privacy {
+  color: rgba(0, 0, 0, 0.62);
+}
+
+.contact-form-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 22px;
+}
+.contact-form-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  transition: background 0.3s ease;
+}
+.contact-form-dots span.is-on {
+  background: #000;
+}
+.contact-form-question {
+  margin: 0 0 22px;
+  font-size: clamp(1.55rem, 4.6vw, 2rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #000;
+  text-wrap: balance;
+}
+/* Service options: an iOS-style list. A black icon badge on the left, a round tick on the right. */
+.contact-form-chips {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 18px;
+  background: #fafafa;
+  text-align: left;
+}
+.contact-form-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  color: #000;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.contact-form-chip:last-child {
+  border-bottom: 0;
+}
+.contact-form-chip:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.contact-form-chip:active {
+  background: rgba(0, 0, 0, 0.08);
+}
+.contact-form-chip-icon {
+  flex: none;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  border-radius: 8px;
+  background: #000;
+  color: #fff;
+}
+.contact-form-chip-label {
+  min-width: 0;
+}
+/* Round tick: an empty ring until the service is picked, then filled black with a check. */
+.contact-form-chip-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-left: auto;
+  border: 1.5px solid rgba(0, 0, 0, 0.3);
+  border-radius: 50%;
+  color: transparent;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.contact-form-chip.is-selected .contact-form-chip-check {
+  border-color: #000;
+  background: #000;
+  color: #fff;
+}
+
+/* "Something else": a typing row, same size as the others, no tick. */
+.contact-form-chip.contact-form-chip--other {
+  cursor: text;
+}
+.contact-form-other-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #000;
+  outline: none;
+}
+.contact-form-other-input::placeholder {
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.4);
+}
+.contact-form-input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  background: #fafafa;
+  font: inherit;
+  font-size: 17px;
+  color: #000;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.contact-form-input:focus {
+  outline: none;
+  border-color: #000;
+  background: #fff;
+}
+.contact-form-phone {
+  display: flex;
+  gap: 8px;
+}
+/* Country picker: a compact flag + code face over an invisible native <select>. */
+.contact-form-country {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+}
+.contact-form-country-face {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: #f0f0f0;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #000;
+}
+.contact-form-country-face svg {
+  opacity: 0.5;
+}
+.contact-form-country-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+  cursor: pointer;
+}
+.contact-form-country:focus-within .contact-form-country-face {
+  border-color: #000;
+}
+.contact-form-error {
+  min-height: 1.4em; /* reserved so showing or clearing a message never moves the button */
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #c0392b;
+}
+.contact-form-input[aria-invalid="true"] {
+  border-color: #c0392b;
 }
 .contact-form-actions {
   display: flex;

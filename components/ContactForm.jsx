@@ -17,6 +17,7 @@ import {
   examplesFor,
   composePhone,
   validateEnquiry,
+  describeServices,
 } from "../lib/enquiry";
 
 const STEPS = [
@@ -74,10 +75,23 @@ export default function ContactForm({ glass = false }) {
   });
   const detailsPlaceholder = reduceMotion ? examples[0] : typedExample;
 
-  // Typing again clears any warning from the last attempt.
+  // The message for whatever is wrong on a step ("" when it's fine). Shown when a field is left, never while typing.
+  const stepMessage = (stepIndex, values) => {
+    const { error: invalid } = validateEnquiry({
+      services: values.services,
+      other: values.other,
+      details: stepIndex >= 1 ? values.details : "ok-details",
+      name: stepIndex >= 2 ? values.name : "ok-name",
+      phone: stepIndex >= 3 ? composePhone((COUNTRY_CODES.find((c) => c.name === values.country) || DEFAULT_COUNTRY).code, values.phone) : "+10000000000",
+    });
+    return invalid || "";
+  };
+  const checkField = () => setError(stepMessage(step, form));
+
+  // An error stays until the field is fixed, then clears the moment it is.
   const update = (key, value) => {
-    setError("");
     setForm((prev) => ({ ...prev, [key]: value }));
+    setError((current) => (current && !stepMessage(step, { ...form, [key]: value }) ? "" : current));
   };
 
   const goTo = (next) => {
@@ -187,9 +201,25 @@ export default function ContactForm({ glass = false }) {
       <div className={cardClass} role="status">
         {gloss}
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="contact-form-done">
-          <span className="contact-form-tick" aria-hidden="true">✓</span>
+          <motion.span
+            className="contact-form-tick"
+            aria-hidden="true"
+            initial={reduceMotion ? false : { scale: 0.6 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 420, damping: 18 }}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </motion.span>
           <h3 className="contact-form-question">Thanks! We&apos;ll be in touch.</h3>
           <p className="contact-form-note">We&apos;ll send your quote to <span className="whitespace-nowrap">{fullPhone}</span>.</p>
+          <dl className="contact-form-summary">
+            <dt>you asked for</dt>
+            <dd>{describeServices({ services: form.services, other: form.other })}</dd>
+            <dt>about</dt>
+            <dd>{form.details.trim()}</dd>
+            <dt>from</dt>
+            <dd>{form.name.trim()}</dd>
+          </dl>
         </motion.div>
       </div>
     );
@@ -286,8 +316,11 @@ export default function ContactForm({ glass = false }) {
               placeholder={detailsPlaceholder}
               maxLength={DETAILS_MAX_LENGTH}
               aria-labelledby="contact-q-1"
+              aria-invalid={Boolean(error)}
+              aria-describedby="contact-error"
               value={form.details}
               onChange={(e) => update("details", e.target.value)}
+              onBlur={checkField}
             />
           )}
 
@@ -300,8 +333,11 @@ export default function ContactForm({ glass = false }) {
               placeholder="priya, or acme clinic"
               maxLength={NAME_MAX_LENGTH}
               aria-labelledby="contact-q-2"
+              aria-invalid={Boolean(error)}
+              aria-describedby="contact-error"
               value={form.name}
               onChange={(e) => update("name", e.target.value)}
+              onBlur={checkField}
             />
           )}
 
@@ -334,15 +370,17 @@ export default function ContactForm({ glass = false }) {
                 autoComplete="tel"
                 placeholder="Phone number"
                 aria-labelledby="contact-q-3"
-                aria-describedby="contact-phone-hint"
+                aria-invalid={Boolean(error)}
+                aria-describedby="contact-phone-hint contact-error"
                 value={form.phone}
                 onChange={(e) => update("phone", e.target.value)}
+                onBlur={() => form.phone.trim() && checkField()}
               />
               <span id="contact-phone-hint" className="sr-only">Choose your country code, then type your number.</span>
             </div>
           )}
 
-          {error && <p className="contact-form-error" role="alert">{error}</p>}
+          <p className="contact-form-error" id="contact-error" role="alert">{error}</p>
 
           {step === LAST_STEP && (
             <p className="contact-form-privacy">We'll only use your number to send your quote.</p>

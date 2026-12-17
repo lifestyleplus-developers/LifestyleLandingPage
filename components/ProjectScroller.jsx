@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion"
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import MobileProjectCarousel from "./MobileProjectCarousel";
+import ClippedCircleButton from "./ClippedCircleButton";
 import { projects } from "./projects-data";
 
 
@@ -107,6 +108,14 @@ export default function ProjectScroller() {
             ))}
             <p className="pt-6 text-lg italic text-white/40">and more.</p>
           </div>
+        </div>
+
+        {/* Closing prompt: the moment someone has seen the work is when they're most likely to enquire. */}
+        <div className="projects-end">
+          <p className="projects-end-line">like what you see?</p>
+          <ClippedCircleButton href="#enquiry" className="projects-end-btn">
+            start a convo
+          </ClippedCircleButton>
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
 import { useLenis } from 'lenis/react';
 import NotificationStack, { INTRO_NOTIFICATIONS } from './NotificationStack';
 
@@ -13,6 +14,8 @@ const STEP_MS = 1800;
 const LAST_INDEX = INTRO_NOTIFICATIONS.length - 1;
 const PROJECTS_SELECTOR = '#projects';
 const SCROLL_SECONDS = 1.4;
+/** Once the last message has landed, the stack gives one small bounce to hint that it can be tapped. */
+const NUDGE_DELAY_MS = 1400;
 
 const preloaded = [];
 
@@ -38,6 +41,8 @@ export default function HeroNotifications() {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const reduceMotion = useReducedMotion();
   const lenis = useLenis();
 
   // Mounts with the page, so this runs while the greeting loader is still showing.
@@ -61,6 +66,13 @@ export default function HeroNotifications() {
     return () => window.clearTimeout(timer);
   }, [started, index]);
 
+  // One bounce, once, after the last message arrives (skipped if they've already tapped it).
+  useEffect(() => {
+    if (!started || index < LAST_INDEX || reduceMotion) return undefined;
+    const timer = window.setTimeout(() => setNudge(true), NUDGE_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [started, index, reduceMotion]);
+
   useEffect(() => {
     if (!expanded) return undefined;
     const collapse = () => setExpanded(false);
@@ -77,6 +89,7 @@ export default function HeroNotifications() {
   // First tap fans the stack out; tapping a card in the list opens the projects.
   const activate = () => {
     if (!expanded) {
+      setNudge(false);
       setExpanded(true);
       return;
     }
@@ -92,7 +105,8 @@ export default function HeroNotifications() {
   return (
     <div className={`hero-notifs ${expanded ? 'hero-notifs-open' : ''}`}>
       <div
-        className="hero-notifs-hit"
+        className={`hero-notifs-hit ${nudge && !expanded ? 'hero-notifs-nudge' : ''}`}
+        onAnimationEnd={() => setNudge(false)}
         role="button"
         tabIndex={0}
         aria-expanded={expanded}
