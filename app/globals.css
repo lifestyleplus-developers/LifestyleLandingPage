@@ -550,7 +550,8 @@ body.is-loading {
   left: calc(50% + (var(--hero-screen-x) - 0.5) * var(--hero-img-w));
   top: calc(50% + (var(--hero-screen-y) + var(--hero-btn-offset-y) - 0.5) * var(--hero-img-h));
   transform: translate(-50%, -50%);
-  z-index: 10;
+  /* Low on purpose: the hero's notification stack must always sit above it. */
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2085,7 +2086,7 @@ body.is-loading {
   --notif-h: 76px;
   --notif-gap: 10px;
   position: absolute;
-  z-index: 3;
+  z-index: 20;
   top: clamp(5rem, 9vw, 7rem);
   right: clamp(1rem, 4vw, 4rem);
   width: min(360px, calc(100vw - 2rem));

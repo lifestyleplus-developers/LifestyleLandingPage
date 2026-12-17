@@ -11,6 +11,19 @@ const FIRST_DELAY_MS = 800;
 const STEP_MS = 1800;
 const LAST_INDEX = INTRO_NOTIFICATIONS.length - 1;
 
+const preloaded = [];
+
+/** Starts fetching the portraits so they're cached before the first card appears. */
+function preloadAvatars() {
+  if (preloaded.length) return;
+  INTRO_NOTIFICATIONS.forEach(({ avatar }) => {
+    const image = new window.Image();
+    image.decoding = 'async';
+    image.src = avatar;
+    preloaded.push(image); // held so the decoded image isn't dropped before it's used
+  });
+}
+
 /**
  * Plays the service notifications inside the hero once the loader has gone.
  * The stack then stays put; tapping it fans every notification out like a
@@ -21,6 +34,9 @@ export default function HeroNotifications() {
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
   const [expanded, setExpanded] = useState(false);
+
+  // Mounts with the page, so this runs while the greeting loader is still showing.
+  useEffect(preloadAvatars, []);
 
   useEffect(() => {
     let timer;

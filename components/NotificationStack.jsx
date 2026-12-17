@@ -9,10 +9,10 @@ import GlassTile from './GlassTile';
  * stack reads like a real inbox.
  */
 export const INTRO_NOTIFICATIONS = [
-  { avatar: '/avatars/women-44.jpg', name: 'a familiar stranger', time: '10:21 am', body: 'hey, who built your app?' },
-  { avatar: '/avatars/men-32.jpg', name: 'the one who said no', time: '10:22 am', body: 'someone just sent me your site. how is it this fast?' },
-  { avatar: '/avatars/women-68.jpg', name: 'your old boss', time: '10:24 am', body: "wait, you automated all of that? we're still on spreadsheets." },
-  { avatar: '/avatars/men-75.jpg', name: 'the investor who passed', time: '10:25 am', body: 'that demo you sent felt like magic. who made it?' },
+  { avatar: '/avatars/women-44.webp', name: 'a familiar stranger', time: '10:21 am', body: 'hey, who built your app?' },
+  { avatar: '/avatars/men-32.webp', name: 'the one who said no', time: '10:22 am', body: 'someone just sent me your site. how is it this fast?' },
+  { avatar: '/avatars/women-68.webp', name: 'your old boss', time: '10:24 am', body: "wait, you automated all of that? we're still on spreadsheets." },
+  { avatar: '/avatars/men-75.webp', name: 'the investor who passed', time: '10:25 am', body: 'that demo you sent felt like magic. who made it?' },
 ];
 
 /**
@@ -28,7 +28,7 @@ export default function NotificationStack({ index, expanded }) {
       {cards.map(({ item, i, depth }) => (
         <GlassTile key={i} className="notif-card" style={{ '--depth': depth }}>
           <span className="notif-avatar">
-            <Image src={item.avatar} alt="" width={44} height={44} className="notif-avatar-img" />
+            <Image src={item.avatar} alt="" width={44} height={44} unoptimized loading="eager" decoding="async" className="notif-avatar-img" />
           </span>
           <span className="notif-text">
             <span className="notif-head">
