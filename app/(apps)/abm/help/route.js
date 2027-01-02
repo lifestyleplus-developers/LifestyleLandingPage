@@ -1,6 +1,6 @@
 import { LEGAL_NAME, ADDRESS, REPLY_TIME, emailLink, phoneLink } from '../../_shared/company';
 import { pageResponse } from '../../_shared/html';
-import { app } from '../_app';
+import { app, ACCOUNT_DELETE_DAYS } from '../_app';
 
 export const dynamic = 'force-static';
 
@@ -22,7 +22,7 @@ ${LEGAL_NAME}, ${ADDRESS}
 <p>Check that notifications are allowed for Hotel ABM - Operations in your phone's settings, and that you are signed in to the app.</p>
 
 <h3>I want my account or data deleted.</h3>
-<p>Ask an owner of your hotel to delete your account, or email us. Owners can delete other people's accounts in the app under Menu › User Management. An owner can't delete their own account there: they can ask another owner or email us. See <a href="${app.basePath}/delete-account">Delete your account</a>.</p>
+<p>In the app, open Menu › Delete My Account. Your account is deleted ${ACCOUNT_DELETE_DAYS} days later, and signing in before then cancels it. You can also email us, or ask an owner of your hotel to delete it. See <a href="${app.basePath}/delete-account">Delete your account</a>.</p>
 
 <h3>What do you do with my data?</h3>
 <p>Read our <a href="${app.basePath}/privacy">Privacy policy</a>.</p>

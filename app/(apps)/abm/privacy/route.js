@@ -1,6 +1,6 @@
 import { LEGAL_NAME, ADDRESS, REPLY_TIME, emailLink, phoneLink } from '../../_shared/company';
 import { pageResponse } from '../../_shared/html';
-import { app, UPDATED } from '../_app';
+import { app, UPDATED, ACCOUNT_DELETE_DAYS } from '../_app';
 
 export const dynamic = 'force-static';
 
@@ -32,12 +32,13 @@ const body = `
 
 <h2>Retention and deletion</h2>
 <p>We keep staff account data while the account is active. Business data is kept as long as ABM Group requires it. To request access to or correction of your account data, email us at the address below. Guest data requests should be made to ABM Group, which we will help to fulfil.</p>
-<p><strong>Deleting your account.</strong> Email us, or ask an owner of your hotel. Owners can delete other people's accounts in the app under Menu › User Management. An owner can't delete their own account there: they can ask another owner or email us. See <a href="${app.basePath}/delete-account">Delete your account</a>.</p>
-<p><strong>Deleted with the account:</strong> name, email address, password, role, assigned hotel and push token.</p>
+<p><strong>Deleting your account.</strong> In the app, open Menu › Delete My Account. You are signed out straight away, and your account is deleted ${ACCOUNT_DELETE_DAYS} days later. Signing in before then cancels the deletion. Until then we keep your account data, but we remove your push token as soon as you ask. To have your account deleted sooner, email us at the address below.</p>
+<p>You can also email us without using the app, or ask an owner of your hotel. Owners can delete other people's accounts at once under Menu › User Management. See <a href="${app.basePath}/delete-account">Delete your account</a>.</p>
+<p><strong>Deleted with the account:</strong> name, email address, password, role, assigned hotel, push token and past notifications.</p>
 <p><strong>Kept after deletion, as long as ABM Group requires it:</strong></p>
 <ul>
 <li>Activity log entries, and records of rewards the person issued to guests, with the person's name, because ABM Group needs them for audit.</li>
-<li>Expenses and campaigns the person created or approved, and past notifications, with an ID number and no name.</li>
+<li>Expenses and campaigns the person created or approved, with an ID number and no name.</li>
 </ul>
 
 <h2>Children</h2>
